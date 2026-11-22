@@ -30,7 +30,7 @@ public abstract class EntityMixin {
      *
      * <p>Non-player entities are passed through without changing the context.</p>
      */
-    @WrapOperation(method = "handlePortal", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;teleport(Lnet/minecraft/world/level/portal/TeleportTransition;)Lnet/minecraft/world/entity/Entity;"))
+    @WrapOperation(method = "teleportToPortalDestination", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;teleport(Lnet/minecraft/world/level/portal/TeleportTransition;)Lnet/minecraft/world/entity/Entity;"))
     private Entity markPortalTransfer(Entity entity, TeleportTransition transition, Operation<Entity> original) {
         if (!(entity instanceof ServerPlayer player)) {
             return original.call(entity, transition);
