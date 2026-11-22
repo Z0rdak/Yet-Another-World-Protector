@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.item.v1.BlockTransformerEvents;
+import net.fabricmc.fabric.api.item.v1.BlockTransformerHelper;
 import net.fabricmc.fabric.api.item.v1.ResourceSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.BlockTransformer;
@@ -34,6 +35,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.ContainerEntity;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.BlockTransformers;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
@@ -71,19 +73,8 @@ public final class PlayerFlagHandler {
         UseBlockCallback.EVENT.register(PlayerFlagHandler::onUseBlock);
         UseEntityCallback.EVENT.register(PlayerFlagHandler::onUseEntity);
 
-        BlockTransformerEvents.MODIFY.register(PlayerFlagHandler::onToolSecondary);
-
         PlayerBlockBreakEvents.BEFORE.register(PlayerFlagHandler::onAttemptBreakBlock);
         PlayerBlockBreakEvents.CANCELED.register(PlayerFlagHandler::onBreakBlockCanceled);
-    }
-
-    private static void onToolSecondary(
-            ResourceKey<BlockTransformer> btKey,
-            List<BlockTransformer.BlockTransformData> blockTransformData,
-            ResourceSource resourceSource,
-            RegistryOps.RegistryInfoLookup registryInfoLookup) {
-        // TODO: implement flag tool-secondary and it sub flags
-        Constants.LOGGER.info(resourceSource.name());
     }
 
     /**
