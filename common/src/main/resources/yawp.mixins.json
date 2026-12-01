@@ -17,6 +17,7 @@
     "SignBlockMixin",
     "SnowLayerBlockMixin",
     "flag.player.PlayerEntityMixin",
+    "flag.player.BlockTransformerMixin",
     "stick.AnvilScreenHandlerMixin",
     "stick.ServerPlayerInteractionManagerMixin"
   ],
