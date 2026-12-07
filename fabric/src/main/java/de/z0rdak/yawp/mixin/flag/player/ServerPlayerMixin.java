@@ -3,9 +3,11 @@ package de.z0rdak.yawp.mixin.flag.player;
 import de.z0rdak.yawp.api.FlagEvaluator;
 import de.z0rdak.yawp.api.events.flag.FlagCheckRequest;
 import de.z0rdak.yawp.data.region.RegionDataManager;
+import de.z0rdak.yawp.core.flag.PortalTransferFlags;
 import de.z0rdak.yawp.platform.Services;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -27,9 +29,8 @@ import static de.z0rdak.yawp.handler.HandlerUtil.isServerSide;
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayerMixin {
 
-    // This is preferred to forge ItemTossEvent, because the forge event does delete the stack
-    @Inject(method = "drop(Lnet/minecraft/world/item/ItemStack;ZZ)Lnet/minecraft/world/entity/item/ItemEntity;", at = @At(value = "HEAD"), allow = 1, cancellable = true)
-    private void onDropItem(ItemStack stack, boolean b1, boolean b2, CallbackInfoReturnable<ItemEntity> cir) {
+    @Inject(method = "drop(Lnet/minecraft/world/item/ItemStack;ZLnet/minecraft/util/Prediction;)Lnet/minecraft/world/entity/item/ItemEntity;", at = @At(value = "HEAD"), allow = 1, cancellable = true)
+    private void onDropItem(ItemStack stack, boolean b1, Prediction b2, CallbackInfoReturnable<ItemEntity> cir) {
         ServerPlayer player = (ServerPlayer) (Object) this;
         if (isServerSide(player)) {
             FlagCheckRequest checkEvent = new FlagCheckRequest(player.blockPosition(), ITEM_DROP, getDimKey(player), player);
@@ -49,27 +50,29 @@ public abstract class ServerPlayerMixin {
         Player player = (Player) (Object) this;
         if (isServerSide(player)) {
             RegionDataManager.initLevelDataOnChangeWorld(player, player.level(), teleportTransition.newLevel());
+            // should not trigger on using the teleport command
+            if (PortalTransferFlags.isPortalTransfer((ServerPlayer) player)) {
+                FlagCheckRequest checkEvent = new FlagCheckRequest(player.blockPosition(), USE_PORTAL_PLAYERS, getDimKey(player), player);
+                if (Services.FLAG_EVENT_DISPATCHER.post(checkEvent))
+                    return;
+                FlagEvaluator.processCheck(checkEvent, deny -> {
+                    sendFlagMsg(deny);
+                    cir.setReturnValue(null);
+                });
 
-            FlagCheckRequest checkEvent = new FlagCheckRequest(player.blockPosition(), USE_PORTAL_PLAYERS, getDimKey(player), player);
-            if (Services.FLAG_EVENT_DISPATCHER.post(checkEvent))
-                return;
-            FlagEvaluator.processCheck(checkEvent, deny -> {
-                sendFlagMsg(deny);
-                cir.setReturnValue(null);
-            });
-
-            checkEvent = new FlagCheckRequest(player.blockPosition(), ENTER_DIM, getDimKey(teleportTransition.newLevel()), player);
-            if (Services.FLAG_EVENT_DISPATCHER.post(checkEvent))
-                return;
-            FlagEvaluator.process(checkEvent)
-                    .onDenyWithMsg(result -> cir.setReturnValue(null));
+                checkEvent = new FlagCheckRequest(player.blockPosition(), ENTER_DIM, getDimKey(teleportTransition.newLevel()), player);
+                if (Services.FLAG_EVENT_DISPATCHER.post(checkEvent))
+                    return;
+                FlagEvaluator.process(checkEvent)
+                        .onDenyWithMsg(result -> cir.setReturnValue(null));
+            }
         }
     }
 
     @Inject(method = "teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDLjava/util/Set;FFZ)Z", at = @At(value = "HEAD"), allow = 1, cancellable = true)
     private void onTeleportToDimension(ServerLevel level, double x, double y, double z, Set<Relative> relativeMovements, float yaw, float pitch, boolean setCamera, CallbackInfoReturnable<Boolean> cir) {
         Player player = (Player) (Object) this;
-        if (isServerSide(player)) {
+        if (isServerSide(player) && PortalTransferFlags.isPortalTransfer((ServerPlayer) player)) {
             FlagCheckRequest checkEvent = new FlagCheckRequest(player.blockPosition(), USE_PORTAL_PLAYERS, player.level().dimension(), player);
             if (Services.FLAG_EVENT_DISPATCHER.post(checkEvent))
                 return;

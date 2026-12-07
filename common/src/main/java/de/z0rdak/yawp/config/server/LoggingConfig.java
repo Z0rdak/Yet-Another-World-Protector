@@ -19,13 +19,14 @@ import static de.z0rdak.yawp.constants.Constants.MOD_ID;
 
 public class LoggingConfig {
 
+    private LoggingConfig() { }
+
     public static final ModConfigSpec CONFIG_SPEC;
     public static final String CONFIG_NAME = Constants.MOD_ID + "-logging.toml";
     public static final Logger LOGGING_CONFIG_LOGGER = LogManager.getLogger(MOD_ID.toUpperCase() + "-Logging-Config");
 
     private static final ModConfigSpec.ConfigValue<Boolean> FLAG_CHECK_LOG;
     private static final ModConfigSpec.ConfigValue<Boolean> FLAG_RESULT_LOG;
-    private static final ModConfigSpec.ConfigValue<Boolean> LOG_EMPTY_RESULTS;
     private static final ModConfigSpec.ConfigValue<Boolean> LOG_EVENTS_DETAIL;
     // private static final ModConfigSpec.ConfigValue<Boolean> DETAILED_PLAYER_FLAG_LOG;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> LOG_RESULT_VALUES;
@@ -42,9 +43,6 @@ public class LoggingConfig {
 
         FLAG_RESULT_LOG = BUILDER.comment("Enable logging of flag check results.")
                 .define("log_flag_result", false);
-
-        LOG_EMPTY_RESULTS = BUILDER.comment("Enable logging of empty (without responsible region) flag check results.")
-                .define("log_empty_results", false);
 
         LOG_RESULT_VALUES = BUILDER.comment("List of flags result states which shall be logged. By default only denied results will be logged.\n Valid FlagStates are: allowed and denied")
                 .defineListAllowEmpty(List.of("log_result_values"), () -> Collections.singletonList(FlagState.DENIED.name), null, LoggingConfig::isValidFlagState);
@@ -139,25 +137,20 @@ public class LoggingConfig {
         return FLAG_RESULT_LOG.get();
     }
 
-    public static boolean shouldLogEmptyResults() {
-        return LOG_EMPTY_RESULTS.get();
-    }
-
-    /*
-    public static boolean shouldLogDetailedPlayerFlags() {
-        return DETAILED_PLAYER_FLAG_LOG.get();
-    }
-    */
 
     public static boolean logCheck(FlagCheckRequest check) {
         boolean matchesFlagOrCategory = (flagMatchesCategory(check) || matchesFlag(check));
         if (matchesFlagOrCategory) {
-            LOGGING_CONFIG_LOGGER.info("[Check] {}, at {}, in '{}', Player={}, Id={}",
-                    check.getRegionFlag().name,
-                    AreaUtil.blockPosStr(check.getTarget()),
-                    check.getDimension().identifier().toString(),
-                    check.getPlayer() == null ? "n/a" : check.getPlayer().getDisplayName().getString(),
-                    check.getId());
+            var targetPos = check.getTarget();
+            var playerName = check.getPlayer() == null ? "n/a" : check.getPlayer().getDisplayName().getString();
+            if (LOGGING_CONFIG_LOGGER.isInfoEnabled()) {
+                LOGGING_CONFIG_LOGGER.info("[Check] flag='{}' pos='{}' level='{}' player='{}' checkId='{}'",
+                        check.getRegionFlag().name,
+                        AreaUtil.blockPosStr(targetPos),
+                        check.getDimension().identifier(),
+                        playerName,
+                        check.getId());
+            }
         }
         return true;
     }
@@ -165,29 +158,39 @@ public class LoggingConfig {
     public static FlagCheckResult logResult(FlagCheckResult result) {
         FlagCheckRequest check = result.getFlagCheck();
         boolean matchesFlagOrCategory = (flagMatchesCategory(check) || matchesFlag(check));
+        if (!LOGGING_CONFIG_LOGGER.isInfoEnabled())
+            return result;
         if (matchesFlagOrCategory && matchesResult(result)) {
-            if (result.getResponsible() == null || result.getFlag() == null) {
-                // semantically equals to result.getFlagState() == FlagState.UNDEFINED
-                if (shouldLogEmptyResults()) {
-                    LOGGING_CONFIG_LOGGER.info("[Result] No region for check with Id={}", check.getId());
-                }
-            } else {
-                if (result.getResponsible().getRegionType() != RegionType.LOCAL) {
-                    IFlag flag = result.getFlag();
-                    LOGGING_CONFIG_LOGGER.info("[Result] {} ({}), Region='{}', Id={}",
+            if (result.getFlagState() == FlagState.UNDEFINED) {
+                RegionFlag regionFlag = check.getRegionFlag();
+                LOGGING_CONFIG_LOGGER.info("[Check] Checked for flag '{}' at='{}' in='{}' with no result.",
+                        regionFlag.name,
+                        check.getTarget(),
+                        check.getDimension().identifier());
+            }
+            Objects.requireNonNull(result.getResponsible());
+            Objects.requireNonNull(result.getFlag());
+            IFlag flag = result.getFlag();
+            switch (result.getResponsible().getRegionType()) {
+                case LOCAL ->
+                    LOGGING_CONFIG_LOGGER.info("[Result] flag='{}' state='{}' region='{}' level='{}' checkId='{}'",
+                            flag.getName(),
+                            result.getFlagState().name,
+                            result.getResponsible().getName(),
+                            result.getResponsible().getDim().identifier(),
+                            result.getFlagCheck().getId());
+                case GLOBAL ->
+                    LOGGING_CONFIG_LOGGER.info("[Result] flag='{}' state='{}' region='{}' checkId='{}'",
                             flag.getName(),
                             result.getFlagState().name,
                             result.getResponsible().getName(),
                             result.getFlagCheck().getId());
-                } else {
-                    IFlag flag = result.getFlag();
-                    LOGGING_CONFIG_LOGGER.info("[Result] {} ({}), Region='{}', in '{}', Id={}",
+                case DIMENSION ->
+                    LOGGING_CONFIG_LOGGER.info("[Result] flag='{}' state='{}' level='{}' checkId='{}'",
                             flag.getName(),
                             result.getFlagState().name,
                             result.getResponsible().getName(),
-                            result.getResponsible().getDim().identifier().toString(),
                             result.getFlagCheck().getId());
-                }
             }
         }
         return result;
