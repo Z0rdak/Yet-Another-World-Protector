@@ -10,3 +10,5 @@ public interface FlagEventDispatcher {
 
     FlagCheckResult post(FlagCheckResult result);
 }
+
+
