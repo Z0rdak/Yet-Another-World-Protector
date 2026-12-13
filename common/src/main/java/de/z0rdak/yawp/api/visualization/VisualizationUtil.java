@@ -14,6 +14,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTypes;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateHolder;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Optional;
@@ -30,7 +32,7 @@ public final class VisualizationUtil {
             var entityDataAccessor = new EntityDataAccessor(blockDisplayEntity);
             CompoundTag entityTag = entityDataAccessor.getData();
             CompoundTag blockState = entityTag.getCompound("block_state").get();
-            blockState.putString("Name", blockRl.toString());
+            blockState.putString(StateHolder.ID_TAG, blockRl.toString());
             entityTag.put("block_state", blockState);            entityDataAccessor.setData(entityTag);
         } catch (CommandSyntaxException e) {
             Constants.LOGGER.error("Should not happend - what did you do?!", e);
@@ -198,7 +200,7 @@ public final class VisualizationUtil {
 
         // Block Display Tags
         var blockstateTag = new CompoundTag();
-        blockstateTag.putString("Name", properties.blockRl().toString());
+        blockstateTag.putString(StateHolder.ID_TAG, properties.blockRl().toString());
         blockDisplayTag.put("block_state", blockstateTag);
 
         return blockDisplayTag;
