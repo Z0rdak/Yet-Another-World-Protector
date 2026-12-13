@@ -1,3 +1,9 @@
+# [0.6.4-beta2] - 2026-12-13
+
+## Fixed 
+
+- Fix wrong key for block state (changed from Name to id in 26.3)
+
 # [0.6.4-beta1] - 2026-10-25
 
 ## Changed
