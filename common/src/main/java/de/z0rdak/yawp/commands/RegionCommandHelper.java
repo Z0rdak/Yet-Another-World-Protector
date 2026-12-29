@@ -104,7 +104,7 @@ final class RegionCommandHelper {
     }
 
     public static int createRegion(CommandContext<CommandSourceStack> ctx, String regionName, IMarkableArea area, IProtectedRegion parent) {
-        if (LevelData.isValidRegionName(regionName)) {
+        if (!LevelData.isValidRegionName(regionName)) {
             sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.dim.info.region.create.name.invalid", "Invalid region name supplied: '%s'", regionName));
             return -1;
         }
