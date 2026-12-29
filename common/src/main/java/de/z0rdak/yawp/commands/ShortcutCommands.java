@@ -118,7 +118,7 @@ class ShortcutCommands {
                     .collect(Collectors.toList());
             try {
                 // TODO: Build own RegionList Pagination
-                int paginationSize = Services.REGION_CONFIG.getPaginationSize();
+                int paginationSize = 5;
                 RegionsInDimensionPagination childRegionPagination = new RegionsInDimensionPagination(dimRegionApi.getCache(), regionsAround, 0, paginationSize);
                 MultiLineMessage.send(ctx.getSource(), childRegionPagination);
             } catch (InvalidPageNumberException e) {
