@@ -458,4 +458,14 @@ public final class RegionHierarchy {
     public static boolean contains(IMarkableRegion parent, IMarkableRegion child) {
         return parent.getArea().containsOther(child.getArea());
     }
+
+    // TODO: Implement and test
+    public static int detachChildren(IProtectedRegion parent) {
+        return 0;
+    }
+
+    // TODO: Implement and test
+    public static HierarchyValidationResult canDelete(IMarkableRegion region) {
+        return null;
+    }
 }
