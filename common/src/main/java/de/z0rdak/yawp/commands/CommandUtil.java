@@ -261,7 +261,7 @@ public class CommandUtil {
      */
     public static int promptFlagList(CommandContext<CommandSourceStack> ctx, IProtectedRegion region, int pageNo) {
         try {
-            int paginationSize = Services.REGION_CONFIG.getPaginationSize();
+            int paginationSize = 5;
             ResponsibleFlagPagination flagPagination = new ResponsibleFlagPagination(region, pageNo, paginationSize);
             MultiLineMessage.send(ctx.getSource(), flagPagination);
         } catch (InvalidPageNumberException e) {
@@ -276,7 +276,7 @@ public class CommandUtil {
      */
     public static int promptRegionFlagList(CommandContext<CommandSourceStack> ctx, IProtectedRegion region, int pageNo) {
         try {
-            int paginationSize = Services.REGION_CONFIG.getPaginationSize();
+            int paginationSize = 5;
             RegionFlagPagination flagPagination = new RegionFlagPagination(region, pageNo, paginationSize);
             MultiLineMessage.send(ctx.getSource(), flagPagination);
         } catch (InvalidPageNumberException e) {
@@ -288,7 +288,7 @@ public class CommandUtil {
 
     public static int promptRegionChildren(CommandContext<CommandSourceStack> ctx, IProtectedRegion region, int pageNo) {
         try {
-            int paginationSize = Services.REGION_CONFIG.getPaginationSize();
+            int paginationSize = 5;
             ChildRegionPagination childRegionPagination = new ChildRegionPagination(region, region.getChildren().values().stream().toList(), pageNo, paginationSize);
             MultiLineMessage.send(ctx.getSource(), childRegionPagination);
         } catch (InvalidPageNumberException e) {
@@ -306,7 +306,7 @@ public class CommandUtil {
         }
         List<String> groupNames = getGroupList(region, group, groupType);
         try {
-            int paginationSize = Services.REGION_CONFIG.getPaginationSize();
+            int paginationSize = 5;
             GroupMemberPagination childRegionPagination = new GroupMemberPagination(region, group, groupType, groupNames, pageNo, paginationSize);
             MultiLineMessage.send(ctx.getSource(), childRegionPagination);
         } catch (InvalidPageNumberException e) {
