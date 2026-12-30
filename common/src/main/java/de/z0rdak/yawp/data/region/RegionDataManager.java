@@ -2,6 +2,7 @@ package de.z0rdak.yawp.data.region;
 
 import de.z0rdak.yawp.api.core.RegionManager;
 import de.z0rdak.yawp.api.core.region.hierarchy.RegionHierarchy;
+import de.z0rdak.yawp.data.JsonDataStorage;
 import de.z0rdak.yawp.util.Constants;
 import de.z0rdak.yawp.core.region.GlobalRegion;
 import de.z0rdak.yawp.core.region.IMarkableRegion;
@@ -15,18 +16,22 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.SavedDataStorage;
+import net.minecraft.world.level.storage.LevelResource;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.Nullable;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
 import java.util.stream.Collectors;
 
 import static de.z0rdak.yawp.handler.HandlerUtil.isServerSide;
-import static de.z0rdak.yawp.chat.components.ChatLinkBuilder.buildRegionInfoLink;
 
 public class RegionDataManager {
+
+    private static final String DATA_DIRECTORY = "dimensions/minecraft/overworld/data/" + Constants.MOD_ID;
 
     public static final Logger LOGGER = LogManager.getLogger(Constants.MOD_ID.toUpperCase() + "-RegionDataManager");
     private static MinecraftServer serverInstance;
@@ -69,19 +74,6 @@ public class RegionDataManager {
         saveTrackedLevels();
     }
 
-    public static LevelListData getSavedDims() {
-        if (trackedLevelData == null) {
-            if (serverInstance != null) {
-                ServerLevel overworld = serverInstance.overworld();
-                if (!overworld.isClientSide()) {
-                    SavedDataStorage storage = overworld.getDataStorage();
-                    trackedLevelData = storage.computeIfAbsent(LevelListData.TYPE);
-                }
-            }
-        }
-        return trackedLevelData;
-    }
-
     public static void onServerStarting(MinecraftServer server) {
         LOGGER.debug("Initializing RegionDataManager");
         serverInstance = server;
@@ -89,6 +81,21 @@ public class RegionDataManager {
 
     private static void saveTrackedLevels(){
         serverInstance.getAllLevels().forEach(RegionDataManager::saveLevelData);
+    }
+
+    // TODO: Rework dirty marking to only save the changed ones
+    private static void saveChangedTrackedLevels() {
+        for (Identifier levelId : trackedLevelData.getLevels()) {
+            LevelData levelData = levelRegionData.get(levelId);
+            if (levelData == null || !levelData.isDirty()) {
+                continue;
+            }
+            try {
+                levelData.saveIfDirty(getLevelDataPath(serverInstance, levelId));
+            } catch (IOException exception) {
+                LOGGER.error("Failed to save region data for level '{}'", levelId, exception);
+            }
+        }
     }
 
     public static void save(MinecraftServer server, boolean flush, boolean force) {
@@ -117,16 +124,47 @@ public class RegionDataManager {
         saveLevelData(level);
     }
 
+    private static Path getDataDirectory(MinecraftServer server) {
+        return server.getWorldPath(LevelResource.ROOT).resolve(DATA_DIRECTORY);
+    }
+
+    private static Path getLevelListPath(MinecraftServer server) {
+        return getDataDirectory(server).resolve(LevelListData.DIMENSIONS_FILE_NAME);
+    }
+
+    private static Path getGlobalRegionPath(MinecraftServer server) {
+        return getDataDirectory(server).resolve(GlobalRegionData.GLOBAL_REGION_FILE_NAME);
+    }
+
+    private static Path getLevelDataPath(MinecraftServer server, Identifier levelId) {
+        var levelFileName = levelId.toString().replace(Identifier.NAMESPACE_SEPARATOR, '_') + ".json";
+        return getDataDirectory(server).resolve(levelFileName);
+    }
+
+    private static Path getLevelDataPath(MinecraftServer server, ServerLevel level) {
+        return getLevelDataPath(server, level.dimension().identifier());
+    }
+
     private static void saveTrackedLevelList() {
-        SavedDataStorage dataStorage = serverInstance.overworld().getDataStorage();
-        dataStorage.set(LevelListData.TYPE, trackedLevelData);
-        trackedLevelData.setDirty();
+        if (serverInstance == null || trackedLevelData == null) {
+            return;
+        }
+        try {
+            trackedLevelData.save(getLevelListPath(serverInstance));
+        } catch (IOException exception) {
+            LOGGER.error("Failed to save tracked level list!", exception);
+        }
     }
 
     public static void saveGlobalData() {
-        SavedDataStorage dataStorage = serverInstance.overworld().getDataStorage();
-        dataStorage.set(GlobalRegionData.TYPE, globalRegionData);
-        globalRegionData.setDirty();
+        if (serverInstance == null || globalRegionData == null /* || !globalRegionData.isDirty() */) {
+            return;
+        }
+        try {
+            globalRegionData.save(getGlobalRegionPath(serverInstance));
+        } catch (IOException exception) {
+            LOGGER.error("Failed to save global region data!", exception);
+        }
     }
 
     private static void saveLevelData(ServerLevel level) {
@@ -134,20 +172,38 @@ public class RegionDataManager {
     }
 
     private static void saveLevelData(Identifier levelRl) {
-        if (trackedLevelData.doesTrack(levelRl)) {
-            SavedDataStorage storage = serverInstance.overworld().getDataStorage();
-            LevelData levelData = RegionDataManager.levelRegionData.get(levelRl);
-            LOGGER.debug(Component.translatableWithFallback("data.region.levels.save", "Saving region data for level '%s' (%s local region(s))", levelRl.toString(), levelData.regionCount()).getString());
-            storage.set(LevelData.buildSavedDataType(levelRl), levelData);
-            levelData.setDirty();
+        if (!trackedLevelData.doesTrack(levelRl)) {
+            return;
+        }
+        LevelData levelData = levelRegionData.get(levelRl);
+        if (levelData == null) {
+            return;
+        }
+        LOGGER.debug(Component.translatableWithFallback("data.region.levels.save", "Saving region data for level '%s' (%s local region(s))", levelRl.toString(), levelData.regionCount()).getString());
+        levelData.setDirty();
+        try {
+            levelData.saveIfDirty(getLevelDataPath(serverInstance, levelRl));
+        } catch (IOException exception) {
+            LOGGER.error("Failed to save region data for level '{}'", levelRl, exception);
         }
     }
 
     @Nullable
     private static LevelData getStorageForLevel(MinecraftServer server, Identifier levelId) {
-        SavedDataStorage storage = server.overworld().getDataStorage();
-        var savedDataType = LevelData.buildSavedDataType(levelId);
-        return storage.get(savedDataType);
+        Path path = getLevelDataPath(server, levelId);
+        if (!Files.exists(path)) {
+            return null;
+        }
+        try {
+            LevelData data = JsonDataStorage.load(path, LevelData.CODEC);
+            if (!data.getId().equals(levelId)) {
+                throw new IOException("Level data ID mismatch. Expected " + levelId + ", found " + data.getId());
+            }
+            return data;
+        } catch (Exception exception) {
+            LOGGER.error("Failed to load region data for level '{}'", levelId, exception);
+            return null;
+        }
     }
 
     public static void saveOnStop(MinecraftServer server) {
@@ -164,29 +220,30 @@ public class RegionDataManager {
     }
 
     public static void loadLevelListData(MinecraftServer server) {
+        serverInstance = server;
+        Path path = getLevelListPath(server);
         try {
-            if (serverInstance == null)
-                serverInstance = server;
-            SavedDataStorage dataStorage = server.overworld().getDataStorage();
-            trackedLevelData = dataStorage.get(LevelListData.TYPE);
-            if (trackedLevelData == null) {
-                LOGGER.info(Component.translatableWithFallback("data.region.levels.load.missing", "Missing level list for region data (ignore on first startup). Initializing...").getString());
-                trackedLevelData = new LevelListData();
-                saveTrackedLevelList();
-            } else {
+            boolean fileExists = Files.exists(path);
+            trackedLevelData = LevelListData.load(path);
+            if (fileExists) {
                 LOGGER.info(Component.translatableWithFallback("data.region.levels.load.found", "Found region data for %s tracked level(s)", trackedLevelData.getLevels().size()).getString());
-            }
-            globalRegionData = dataStorage.get(GlobalRegionData.TYPE);
-            if (globalRegionData == null) {
-                LOGGER.info(Component.translatableWithFallback("data.region.global.missing", "Missing global region data (ignore on first startup). Initializing...").getString());
-                globalRegionData = new GlobalRegionData();
-                saveGlobalData();
             } else {
-                LOGGER.info(Component.translatableWithFallback("data.region.global.success", "Loaded global region data").getString());
+                LOGGER.info(Component.translatableWithFallback("data.region.levels.load.missing", "Missing level list for region data (ignore on first startup). Initializing...").getString());
+                trackedLevelData.setDirty();
+                saveTrackedLevelList();
             }
-
-        } catch (NullPointerException npe) {
-            LOGGER.error(Component.translatableWithFallback("data.region.level.local.load.failed", "Loading level region list failed!").getString(), npe);
+            // load global region data
+            boolean globalFileExists = Files.exists(getGlobalRegionPath(server));
+            globalRegionData = GlobalRegionData.load(getGlobalRegionPath(server));
+            if (globalFileExists) {
+                LOGGER.info(Component.translatableWithFallback("data.region.global.success", "Loaded global region data").getString());
+            } else {
+                LOGGER.info(Component.translatableWithFallback("data.region.global.missing", "Missing global region data (ignore on first startup). Initializing...").getString());
+                globalRegionData.setDirty();
+                saveGlobalData();
+            }
+        } catch (Exception exception) {
+            LOGGER.error(Component.translatableWithFallback("data.region.levels.load.failed", "Loading level region list failed!").getString(), exception);
         }
     }
 

@@ -18,9 +18,17 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import de.z0rdak.yawp.core.region.*;
+import de.z0rdak.yawp.data.JsonDataStorage;
+import de.z0rdak.yawp.data.JsonSavedData;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.*;
+
 // TODO create API service
 
-public class LevelData extends SavedData {
+public class LevelData extends JsonSavedData {
 
     public static Codec<LevelData> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
@@ -31,12 +39,6 @@ public class LevelData extends SavedData {
                     Codec.unboundedMap(UUIDUtil.STRING_CODEC, MarkedRegion.CODEC).optionalFieldOf("local_regions", Lifecycle.stable(), new HashMap<>(), Lifecycle.stable())
                             .forGetter(lrd -> lrd.locals)
             ).apply(instance, LevelData::new));
-
-    public static SavedDataType<LevelData> buildSavedDataType(Identifier dimRl) {
-        var dimId = dimRl.toString().replace(Identifier.NAMESPACE_SEPARATOR, '_');
-        var levelId = Identifier.fromNamespaceAndPath(Constants.MOD_ID, dimId);
-        return new SavedDataType<>(levelId, () -> new LevelData(dimRl), CODEC,null);
-    }
 
     private final Identifier id;
     private final HashMap<String, UUID> nameIndex;
@@ -163,6 +165,9 @@ public class LevelData extends SavedData {
         this.dim.clearChildren();
     }
 
-
+    @Override
+    public void save(Path path) throws IOException {
+        JsonDataStorage.save(path, CODEC, this);
+    }
 }
 
