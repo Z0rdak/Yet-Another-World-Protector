@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.z0rdak.yawp.api.commands.CommandConstants;
-import de.z0rdak.yawp.constants.Constants;
+import de.z0rdak.yawp.util.Constants;
 import de.z0rdak.yawp.core.region.*;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;

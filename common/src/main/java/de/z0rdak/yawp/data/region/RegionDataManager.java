@@ -1,11 +1,8 @@
 package de.z0rdak.yawp.data.region;
 
-import de.z0rdak.yawp.api.FlagRegister;
 import de.z0rdak.yawp.api.core.RegionManager;
 import de.z0rdak.yawp.api.core.region.hierarchy.RegionHierarchy;
-import de.z0rdak.yawp.constants.Constants;
-import de.z0rdak.yawp.core.flag.BooleanFlag;
-
+import de.z0rdak.yawp.util.Constants;
 import de.z0rdak.yawp.core.region.GlobalRegion;
 import de.z0rdak.yawp.core.region.IMarkableRegion;
 import de.z0rdak.yawp.core.region.IProtectedRegion;
@@ -18,7 +15,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.level.storage.SavedDataStorage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -28,7 +24,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static de.z0rdak.yawp.handler.HandlerUtil.isServerSide;
-import static de.z0rdak.yawp.util.ChatLinkBuilder.buildRegionInfoLink;
+import static de.z0rdak.yawp.chat.components.ChatLinkBuilder.buildRegionInfoLink;
 
 public class RegionDataManager {
 

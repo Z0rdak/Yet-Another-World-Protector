@@ -2,8 +2,8 @@ package de.z0rdak.yawp.api.visualization;
 
 import de.z0rdak.yawp.api.core.ILevelRegionApi;
 import de.z0rdak.yawp.api.core.RegionManager;
-import de.z0rdak.yawp.core.area.visuals.BlockDisplayProperties;
-import de.z0rdak.yawp.core.area.visuals.DisplayType;
+import de.z0rdak.yawp.core.visuals.BlockDisplayProperties;
+import de.z0rdak.yawp.core.visuals.DisplayType;
 import de.z0rdak.yawp.core.area.anchors.TeleportAnchor;
 import de.z0rdak.yawp.core.region.IMarkableRegion;
 import de.z0rdak.yawp.core.region.IProtectedRegion;
@@ -21,7 +21,7 @@ import org.apache.logging.log4j.Logger;
 
 import java.util.*;
 
-import static de.z0rdak.yawp.constants.Constants.MOD_ID;
+import static de.z0rdak.yawp.util.Constants.MOD_ID;
 
 /*
 - TODO: Event for filtering tracking for players? -> separately in next patch (most likely with luckperms)

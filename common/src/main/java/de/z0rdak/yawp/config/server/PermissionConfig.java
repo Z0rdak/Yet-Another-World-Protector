@@ -2,7 +2,7 @@ package de.z0rdak.yawp.config.server;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import de.z0rdak.yawp.api.commands.CommandSourceType;
-import de.z0rdak.yawp.constants.Constants;
+import de.z0rdak.yawp.util.Constants;
 import de.z0rdak.yawp.platform.Services;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,7 +18,7 @@ import org.apache.logging.log4j.Logger;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static de.z0rdak.yawp.constants.Constants.MOD_ID;
+import static de.z0rdak.yawp.util.Constants.MOD_ID;
 
 public class PermissionConfig {
 

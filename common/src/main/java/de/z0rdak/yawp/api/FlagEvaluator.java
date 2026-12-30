@@ -7,7 +7,7 @@ import de.z0rdak.yawp.core.flag.FlagState;
 import de.z0rdak.yawp.core.region.IProtectedRegion;
 import de.z0rdak.yawp.core.region.RegionType;
 import de.z0rdak.yawp.handler.HandlerUtil;
-import de.z0rdak.yawp.handler.RegionIndex;
+import de.z0rdak.yawp.data.region.RegionIndex;
 import de.z0rdak.yawp.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;

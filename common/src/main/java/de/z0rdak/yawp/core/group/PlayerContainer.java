@@ -2,14 +2,9 @@ package de.z0rdak.yawp.core.group;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import de.z0rdak.yawp.constants.serialization.RegionNbtKeys;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class PlayerContainer implements IMemberContainer {
 

@@ -29,7 +29,7 @@ public class MarkedRegion extends ProtectedRegion implements IMarkableRegion {
                             Codec.STRING.fieldOf("name")
                                     .forGetter(IMarkableRegion::getName),
                             ResourceKey.codec(Registries.DIMENSION)
-                                    .fieldOf("dim")
+                                    .fieldOf("level")
                                     .forGetter(IMarkableRegion::getDim),
                             UUIDUtil.STRING_CODEC.fieldOf("id")
                                     .forGetter(IMarkableRegion::getUuid),
@@ -39,7 +39,7 @@ public class MarkedRegion extends ProtectedRegion implements IMarkableRegion {
                             Codec.unboundedMap(Codec.STRING, FlagValue.CODEC)
                                     .fieldOf("flags")
                                     .forGetter(r -> r.getFlags().getFlagMap()),
-                            Codec.BOOL.fieldOf("active")
+                            Codec.BOOL.fieldOf("enabled")
                                     .forGetter(IMarkableRegion::isActive),
                             Codec.BOOL.fieldOf("muted")
                                     .forGetter(IMarkableRegion::isMuted),

@@ -3,8 +3,8 @@ package de.z0rdak.yawp.core.area;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import de.z0rdak.yawp.core.area.visuals.BlockDisplayProperties;
-import de.z0rdak.yawp.util.AreaUtil;
+import de.z0rdak.yawp.core.visuals.BlockDisplayProperties;
+import de.z0rdak.yawp.core.area.utlis.AreaUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -14,8 +14,8 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static de.z0rdak.yawp.util.AreaUtil.distance;
-import static de.z0rdak.yawp.util.AreaUtil.distanceManhattan;
+import static de.z0rdak.yawp.core.area.utlis.AreaUtil.distance;
+import static de.z0rdak.yawp.core.area.utlis.AreaUtil.distanceManhattan;
 
 public class SphereArea extends CenteredArea {
 

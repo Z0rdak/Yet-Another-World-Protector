@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static de.z0rdak.yawp.util.ChatComponentBuilder.tinyBlockPos;
+import static de.z0rdak.yawp.chat.components.ChatComponentBuilder.tinyBlockPos;
 
 public class RegionAnchors {
 

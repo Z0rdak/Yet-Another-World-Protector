@@ -2,7 +2,7 @@ package de.z0rdak.yawp.data.region;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import de.z0rdak.yawp.constants.Constants;
+import de.z0rdak.yawp.util.Constants;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -19,7 +19,7 @@ public class LevelListData extends SavedData {
 
     public static Codec<LevelListData> LEVEL_LIST_CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                    Codec.list(Identifier.CODEC).optionalFieldOf("dims", new ArrayList<>())
+                    Codec.list(Identifier.CODEC).optionalFieldOf("levels", new ArrayList<>())
                             .forGetter(LevelListData::getLevels)
             ).apply(instance, LevelListData::new));
     public final static SavedDataType<LevelListData> TYPE = new SavedDataType<>(

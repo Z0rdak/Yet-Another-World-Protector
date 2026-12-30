@@ -4,7 +4,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import static de.z0rdak.yawp.constants.Constants.MOD_ID;
+import static de.z0rdak.yawp.util.Constants.MOD_ID;
 
 public class FeatureConfig {
 

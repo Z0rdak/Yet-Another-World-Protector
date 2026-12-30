@@ -2,7 +2,7 @@ package de.z0rdak.yawp;
 
 import de.z0rdak.yawp.api.events.flag.FlagEvents;
 import de.z0rdak.yawp.api.events.region.RegionEvents;
-import de.z0rdak.yawp.handler.RegionIndex;
+import de.z0rdak.yawp.data.region.RegionIndex;
 import de.z0rdak.yawp.handler.YawpEventHandler;
 
 public class YAWPCommon {

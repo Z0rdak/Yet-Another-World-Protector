@@ -20,7 +20,7 @@ public class GlobalRegion extends ProtectedRegion {
                             Codec.unboundedMap(Codec.STRING, FlagValue.CODEC)
                                     .fieldOf("flags")
                                     .forGetter(r -> r.getFlags().getFlagMap()),
-                            Codec.BOOL.fieldOf("active")
+                            Codec.BOOL.fieldOf("enabled")
                                     .forGetter(ProtectedRegion::isActive),
                             Codec.BOOL.fieldOf("muted")
                                     .forGetter(ProtectedRegion::isMuted),

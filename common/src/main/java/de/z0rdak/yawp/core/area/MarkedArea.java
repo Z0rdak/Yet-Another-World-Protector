@@ -1,6 +1,6 @@
 package de.z0rdak.yawp.core.area;
 
-import de.z0rdak.yawp.core.area.visuals.BlockDisplayProperties;
+import de.z0rdak.yawp.core.visuals.BlockDisplayProperties;
 
 public abstract class MarkedArea implements IMarkableArea {
 

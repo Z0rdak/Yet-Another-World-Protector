@@ -1,6 +1,6 @@
 package de.z0rdak.yawp.api;
 
-import de.z0rdak.yawp.constants.Constants;
+import de.z0rdak.yawp.util.Constants;
 import de.z0rdak.yawp.core.flag.*;
 import net.minecraft.IdentifierException;
 import net.minecraft.resources.Identifier;

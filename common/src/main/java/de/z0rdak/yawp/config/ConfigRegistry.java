@@ -12,7 +12,7 @@ import static de.z0rdak.yawp.config.server.FlagConfig.FLAG_CONFIG_LOGGER;
 import static de.z0rdak.yawp.config.server.LoggingConfig.LOGGING_CONFIG_LOGGER;
 import static de.z0rdak.yawp.config.server.LoggingConfig.shouldLogEvents;
 import static de.z0rdak.yawp.config.server.PermissionConfig.PERMISSION_CONFIG_LOGGER;
-import static de.z0rdak.yawp.constants.Constants.MOD_ID;
+import static de.z0rdak.yawp.util.Constants.MOD_ID;
 
 public final class ConfigRegistry {
 

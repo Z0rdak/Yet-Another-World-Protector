@@ -2,7 +2,7 @@ package de.z0rdak.yawp.data.region;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import de.z0rdak.yawp.constants.Constants;
+import de.z0rdak.yawp.util.Constants;
 import de.z0rdak.yawp.core.region.GlobalRegion;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.saveddata.SavedData;

@@ -1,7 +1,7 @@
 package de.z0rdak.yawp.api.commands;
 
-import de.z0rdak.yawp.constants.Constants;
-import de.z0rdak.yawp.core.area.visuals.DisplayType;
+import de.z0rdak.yawp.util.Constants;
+import de.z0rdak.yawp.core.visuals.DisplayType;
 import de.z0rdak.yawp.core.flag.FlagState;
 
 import de.z0rdak.yawp.core.group.GroupType;
@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 
 import static de.z0rdak.yawp.api.commands.CommandConstants.*;
-import static de.z0rdak.yawp.util.ChatComponentBuilder.commandBlockPosStr;
+import static de.z0rdak.yawp.chat.components.ChatComponentBuilder.commandBlockPosStr;
 
 public final class Commands {
 

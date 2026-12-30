@@ -21,7 +21,7 @@ public enum CommandConstants {
     ALERT("alert"),
     ALERT_LOCAL("alert-local"),
     MUTE("mute"),
-
+DELETE_FROM("delete-from"),
     AREA("area"),
     POS1("pos1"),
     POS2("pos2"),

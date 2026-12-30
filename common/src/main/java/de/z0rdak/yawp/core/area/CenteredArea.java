@@ -1,9 +1,7 @@
 package de.z0rdak.yawp.core.area;
 
-import de.z0rdak.yawp.util.NbtCompatHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
-import net.minecraft.nbt.*;
 
 import java.util.*;
 

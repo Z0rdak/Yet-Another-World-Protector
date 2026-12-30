@@ -1,7 +1,7 @@
 package de.z0rdak.yawp.config.server;
 
 import de.z0rdak.yawp.api.FlagRegister;
-import de.z0rdak.yawp.constants.Constants;
+import de.z0rdak.yawp.util.Constants;
 import de.z0rdak.yawp.core.flag.FlagFrequency;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -11,7 +11,7 @@ import org.apache.logging.log4j.Logger;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static de.z0rdak.yawp.constants.Constants.MOD_ID;
+import static de.z0rdak.yawp.util.Constants.MOD_ID;
 
 public class FlagConfig {
 

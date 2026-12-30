@@ -56,7 +56,8 @@ public class MarkedRegionBuilder {
     }
 
     public MarkedRegionBuilder withDefaultPriority() {
-        return this.withPriority(Services.REGION_CONFIG.getDefaultPriority());
+        // Todo
+        return this.withPriority(10);
     }
 
     public MarkedRegionBuilder inDim(ResourceKey<Level> dim) {
@@ -141,11 +142,10 @@ public class MarkedRegionBuilder {
     }
 
     // TODO provide either parent local or set parentId to level uuid
-
     public MarkedRegion build() {
         Objects.requireNonNull(name);
         Objects.requireNonNull(dim);
         Objects.requireNonNull(area);
-        return new MarkedRegion(name, UUID.randomUUID(), null, area, new RegionAnchors(), dim);
+        return new MarkedRegion(name, UUID.randomUUID(), null, area, dim);
     }
 }

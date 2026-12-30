@@ -2,9 +2,7 @@ package de.z0rdak.yawp.core.area;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Lifecycle;
-import de.z0rdak.yawp.YAWPCommon;
-import de.z0rdak.yawp.constants.Constants;
-import de.z0rdak.yawp.platform.Services;
+import de.z0rdak.yawp.util.Constants;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;

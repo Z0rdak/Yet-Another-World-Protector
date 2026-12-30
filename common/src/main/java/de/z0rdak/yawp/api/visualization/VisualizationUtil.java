@@ -1,9 +1,9 @@
 package de.z0rdak.yawp.api.visualization;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import de.z0rdak.yawp.constants.Constants;
-import de.z0rdak.yawp.core.area.visuals.BlockDisplayProperties;
-import de.z0rdak.yawp.core.area.visuals.TextDisplayProperties;
+import de.z0rdak.yawp.util.Constants;
+import de.z0rdak.yawp.core.visuals.BlockDisplayProperties;
+import de.z0rdak.yawp.core.visuals.TextDisplayProperties;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;

@@ -19,7 +19,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 
-import static de.z0rdak.yawp.constants.Constants.LOGGER;
+import static de.z0rdak.yawp.util.Constants.LOGGER;
 
 public class MojangApiHelper {
 
