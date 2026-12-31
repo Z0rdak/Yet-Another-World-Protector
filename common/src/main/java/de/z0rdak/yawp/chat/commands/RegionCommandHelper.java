@@ -10,6 +10,8 @@ import de.z0rdak.yawp.api.core.region.hierarchy.RegionHierarchy;
 import de.z0rdak.yawp.api.events.flag.FlagEvent;
 import de.z0rdak.yawp.api.events.region.RegionEvent;
 import de.z0rdak.yawp.api.visualization.VisualizationManager;
+import de.z0rdak.yawp.chat.links.ChatLinkRenderer;
+import de.z0rdak.yawp.chat.links.RegionChatLinks;
 import de.z0rdak.yawp.util.Constants;
 import de.z0rdak.yawp.core.area.*;
 import de.z0rdak.yawp.core.area.anchors.RegionAnchors;
@@ -61,7 +63,7 @@ public final class RegionCommandHelper {
 
     public static int resetGlobalRegion(CommandContext<CommandSourceStack> ctx) {
         RegionManager.get().resetGlobal();
-        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.global.reset", "Successfully reset global region", buildRegionInfoLink(getGlobalRegion())));
+        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.global.reset", "Successfully reset global region", ChatLinkRenderer.render(RegionChatLinks.info(getGlobalRegion()))));
         return 0;
     }
 
@@ -76,10 +78,10 @@ public final class RegionCommandHelper {
             levelData.getLocalList().forEach(region -> region.setIsActive(enable));
             if (enable)
                 sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.state.enable.all.set.on.value",
-                        "Activates alert for all local regions of %s", ChatLinkBuilder.buildRegionInfoLink(levelData.getDim())));
+                        "Activates alert for all local regions of %s", ChatLinkRenderer.render(RegionChatLinks.info(levelData.getDim()))));
             else
                 sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.state.enable.all.set.off.value",
-                        "Deactivated all local regions of %s", ChatLinkBuilder.buildRegionInfoLink(levelData.getDim())));
+                        "Deactivated all local regions of %s", ChatLinkRenderer.render(RegionChatLinks.info(levelData.getDim()))));
             RegionManager.get().save(levelData.getDim());
             return 0;
         } else {
@@ -92,10 +94,10 @@ public final class RegionCommandHelper {
             levelData.getLocalList().forEach(region -> region.setIsMuted(mute));
             if (mute)
                 sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.state.alert.all.set.on.value",
-                        "Activated alert for all local regions of %s", ChatLinkBuilder.buildRegionInfoLink(levelData.getDim())));
+                        "Activated alert for all local regions of %s", ChatLinkRenderer.render(RegionChatLinks.info(levelData.getDim()))));
             else
                 sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.state.alert.all.set.off.value",
-                        "Deactivated alert for all local regions of %s", ChatLinkBuilder.buildRegionInfoLink(levelData.getDim())));
+                        "Deactivated alert for all local regions of %s", ChatLinkRenderer.render(RegionChatLinks.info(levelData.getDim()))));
             RegionManager.get().save(levelData.getDim());
             return 0;
         } else {
@@ -126,10 +128,10 @@ public final class RegionCommandHelper {
             boolean added = api.addLocalRegion(region, parent);
             if (added) {
                 RegionManager.get().save(api.getDimKey());
-                sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.dim.info.region.create.success", "Successfully created region %s (parent: %s)", ChatLinkBuilder.buildRegionInfoLink(region), ChatLinkBuilder.buildRegionInfoLink(parent)));
+                sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.dim.info.region.create.success", "Successfully created region %s (parent: %s)", ChatLinkRenderer.render(RegionChatLinks.info(region)), ChatLinkRenderer.render(RegionChatLinks.info(parent))));
                 return Command.SINGLE_SUCCESS;
             } else {
-                sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.dim.info.region.create.name.exists", "Dimension %s already contains region with name %s", api.getDimKey().identifier(), ChatLinkBuilder.buildRegionInfoLink(region)));
+                sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.dim.info.region.create.name.exists", "Dimension %s already contains region with name %s", api.getDimKey().identifier(), ChatLinkRenderer.render(RegionChatLinks.info(region))));
                 return -3;
             }
         }
@@ -169,7 +171,7 @@ public final class RegionCommandHelper {
         int amount = dimCache.getLocalNames().size();
         MutableComponent removeAllRegionsLink = ChatLinkBuilder.buildRemoveAllRegionsLink(dimCache);
         sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.dim.region.remove.all.attempt", "Attempt to remove all (%s) regions from dimension %s. Confirm removal by clicking here %s",
-                amount, ChatLinkBuilder.buildRegionInfoLink(dimCache.getDim()), removeAllRegionsLink));
+                amount, ChatLinkRenderer.render(RegionChatLinks.info(dimCache.getDim())), removeAllRegionsLink));
         return 0;
     }
 
@@ -177,7 +179,7 @@ public final class RegionCommandHelper {
         if (levelData.hasLocal(region.getName())) {
             MutableComponent removeRegionLink = ChatLinkBuilder.buildRemoveRegionLink(region);
             sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.dim.region.remove.attempt", "Attempt to remove region %s from %s. Confirm by clicking here %s",
-                    ChatLinkBuilder.buildRegionInfoLink(region), ChatLinkBuilder.buildRegionInfoLink(levelData.getDim()), removeRegionLink));
+                    ChatLinkRenderer.render(RegionChatLinks.info(region)), ChatLinkRenderer.render(RegionChatLinks.info(levelData.getDim())), removeRegionLink));
             return 0;
         }
         return 1;
@@ -210,18 +212,18 @@ public final class RegionCommandHelper {
             return -1;
         }
         if (!region.getChildren().isEmpty()) {
-            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.dim.region.remove.fail.hasChildren", "Region %s can't be deleted because it has child regions.", ChatLinkBuilder.buildRegionInfoLink(region)));
+            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.dim.region.remove.fail.hasChildren", "Region %s can't be deleted because it has child regions.", ChatLinkRenderer.render(RegionChatLinks.info(region))));
             return 0;
         }
         IProtectedRegion parent = region.getParent();
         if (parent instanceof IMarkableRegion) {
-            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.dim.region.remove.fail.hasParent", "Region %s can't be deleted because it has a parent region.", ChatLinkBuilder.buildRegionInfoLink(region)));
+            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.dim.region.remove.fail.hasParent", "Region %s can't be deleted because it has a parent region.", ChatLinkRenderer.render(RegionChatLinks.info(region))));
             return 0;
         }
         RegionHierarchy.detach(region);
         levelData.removeLocal(region);
         RegionManager.get().save(levelData.getDim());
-        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.dim.region.remove.confirm", "Removed region '%s' from %s", region.getName(), ChatLinkBuilder.buildRegionInfoLink(levelData.getDim())));
+        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.dim.region.remove.confirm", "Removed region '%s' from %s", region.getName(), ChatLinkRenderer.render(RegionChatLinks.info(levelData.getDim()))));
         return Command.SINGLE_SUCCESS;
     }
 
@@ -229,7 +231,7 @@ public final class RegionCommandHelper {
         int amount = levelData.regionCount();
         levelData.clearLocals();
         RegionManager.get().save(levelData.getDim());
-        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.dim.region.remove.all.confirm", "Removed %s regions from dimension %s", amount, ChatLinkBuilder.buildRegionInfoLink(levelData.getDim())));
+        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.dim.region.remove.all.confirm", "Removed %s regions from dimension %s", amount, ChatLinkRenderer.render(RegionChatLinks.info(levelData.getDim()))));
         return 0;
     }
 
@@ -245,7 +247,7 @@ public final class RegionCommandHelper {
             region.setIsMuted(false);
         });
         RegionManager.get().save(levelData.getDim());
-        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.dim.reset.all.confirm", "Successfully reset all local regions in %s", ChatLinkBuilder.buildRegionInfoLink(levelData.getDim())));
+        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.dim.reset.all.confirm", "Successfully reset all local regions in %s", ChatLinkRenderer.render(RegionChatLinks.info(levelData.getDim()))));
         return 0;
     }
 
@@ -260,7 +262,7 @@ public final class RegionCommandHelper {
         dimRegion.setIsMuted(false);
         dimRegion.getFlags().clear();
         RegionManager.get().save(dimRegion);
-        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.dim.reset.confirm", "Successfully reset dimensional region %s", ChatLinkBuilder.buildRegionInfoLink(dimRegion)));
+        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.dim.reset.confirm", "Successfully reset dimensional region %s", ChatLinkRenderer.render(RegionChatLinks.info(dimRegion))));
         return 0;
     }
 
@@ -271,7 +273,7 @@ public final class RegionCommandHelper {
         // TODO: Trigger update event instead
         VisualizationManager.refreshDisplay(region);
         // TODO: I18n
-        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("Set light level for area display for region %s to '%s'", "Set display light level for %s to '%s'", buildRegionInfoLink(region), lightLevel));
+        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("Set light level for area display for region %s to '%s'", "Set display light level for %s to '%s'", ChatLinkRenderer.render(RegionChatLinks.info(region)), lightLevel));
         return 0;
     }
 
@@ -283,7 +285,7 @@ public final class RegionCommandHelper {
         // TODO: Trigger update event instead
         VisualizationManager.refreshDisplay(region);
         // TODO: I18n
-        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("Reset display settings for region %s", "Reset display settings for %s", buildRegionInfoLink(region)));
+        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("Reset display settings for region %s", "Reset display settings for %s", ChatLinkRenderer.render(RegionChatLinks.info(region))));
         return 0;
     }
 
@@ -296,7 +298,7 @@ public final class RegionCommandHelper {
             // TODO: Trigger update event instead
             VisualizationManager.refreshDisplay(region);
             // TODO: I18n
-            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("Set display glow effect for region %s to '%s'", "Set display glow effect for %s to '%s'", buildRegionInfoLink(region), Boolean.toString(hasGlow)));
+            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("Set display glow effect for region %s to '%s'", "Set display glow effect for %s to '%s'", ChatLinkRenderer.render(RegionChatLinks.info(region)), Boolean.toString(hasGlow)));
             return 0;
         }
         // else silently just do nothing :-)
@@ -308,7 +310,7 @@ public final class RegionCommandHelper {
         Optional<Holder.Reference<Block>> block = BuiltInRegistries.BLOCK.get(blockRl);
         if (block.isPresent() && block.get().value() instanceof AirBlock) {
             // TODO: I18n
-            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("Not found", "Not found", buildRegionInfoLink(region), blockRl.toString()));
+            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("Not found", "Not found", ChatLinkRenderer.render(RegionChatLinks.info(region)), blockRl.toString()));
             return -1;
         }
         IMarkableArea area = region.getArea();
@@ -317,7 +319,7 @@ public final class RegionCommandHelper {
         // TODO: Trigger update
         VisualizationManager.refreshDisplay(region);
         // TODO: I18n
-        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("Set display block for region %s to '%s'", "Set display block for %s to '%s'", buildRegionInfoLink(region), blockRl.toString()));
+        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("Set display block for region %s to '%s'", "Set display block for %s to '%s'", ChatLinkRenderer.render(RegionChatLinks.info(region)), blockRl.toString()));
         return 0;
     }
 
@@ -378,7 +380,7 @@ public final class RegionCommandHelper {
                                     int newPriority = LocalRegions.ensureHigherRegionPriorityFor(region, localParent.getPriority() + 1);
                                     Constants.LOGGER.info("New priority {} for region {}", newPriority, region.getName());
                                 } else {
-                                    MutableComponent updateAreaFailMsg = Component.translatableWithFallback("cli.msg.info.region.area.area.update.fail.boundaries", "Parent region %s does not fully contain new are for region %s", buildRegionInfoLink(parent), buildRegionInfoLink(region));
+                                    MutableComponent updateAreaFailMsg = Component.translatableWithFallback("cli.msg.info.region.area.area.update.fail.boundaries", "Parent region %s does not fully contain new are for region %s", ChatLinkRenderer.render(RegionChatLinks.info(parent)), ChatLinkRenderer.render(RegionChatLinks.info(region)));
                                     sendCmdFeedback(ctx.getSource(), updateAreaFailMsg);
                                     return 1;
                                 }
@@ -388,7 +390,7 @@ public final class RegionCommandHelper {
                     break;
             }
             if (prevAreaType != newAreaType) {
-                MutableComponent updateAreaFailMsg = Component.translatableWithFallback("cli.msg.info.region.area.update.type.change", "AreaType for %s changed from %s to %s", buildRegionInfoLink(region), prevAreaType, newAreaType);
+                MutableComponent updateAreaFailMsg = Component.translatableWithFallback("cli.msg.info.region.area.update.type.change", "AreaType for %s changed from %s to %s", ChatLinkRenderer.render(RegionChatLinks.info(region)), prevAreaType, newAreaType);
                 sendCmdFeedback(ctx.getSource(), updateAreaFailMsg);
             }
             region.setArea(area);
@@ -397,7 +399,7 @@ public final class RegionCommandHelper {
             // TODO: Use event to update visualization. But I am currently to lazy to add event handlers for each modloader platform
             VisualizationManager.updateRegionDisplay(region);
 
-            MutableComponent updateAreaMsg = Component.translatableWithFallback("cli.msg.info.region.area.area.update", "Updated %s for %s", buildRegionAreaLink(region), buildRegionInfoLink(region));
+            MutableComponent updateAreaMsg = Component.translatableWithFallback("cli.msg.info.region.area.area.update", "Updated %s for %s", buildRegionAreaLink(region), ChatLinkRenderer.render(RegionChatLinks.info(region)));
             sendCmdFeedback(ctx.getSource(), updateAreaMsg);
             return 0;
         } catch (Exception ex) {
@@ -429,11 +431,14 @@ public final class RegionCommandHelper {
             }
             String oldName = region.getName();
             levelData.renameLocal(region, regionName);
-            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.dim.info.region.create.name.success", "Changed name of region %s from '%s' to '%s'", buildRegionInfoLink(region), oldName, regionName));
+            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.dim.info.region.create.name.success", "Changed name of region %s from '%s' to '%s'", ChatLinkRenderer.render(RegionChatLinks.info(region)), oldName, regionName));
             RegionManager.get().save(region);
             return Command.SINGLE_SUCCESS;
         } catch (IllegalArgumentException ex) {
-            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.dim.info.region.create.name.exists", "Dimension %s already contains region with name %s", levelData.getDim().getName(), buildRegionInfoLink(levelData.getLocal(regionName))));
+            IMarkableRegion local = levelData.getLocal(regionName);
+            if (local != null) {
+                sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.dim.info.region.create.name.exists", "Dimension %s already contains region with name %s", levelData.getDim().getName(),  ChatLinkRenderer.render(RegionChatLinks.info(local))));
+            }
             return 0;
         }
     }
@@ -444,10 +449,10 @@ public final class RegionCommandHelper {
 
             // LocalRegions.ensureLowerRegionPriorityFor(child, Services.REGION_CONFIG.getDefaultPriority());
             RegionManager.get().save(parent.getDim());
-            MutableComponent parentLink = buildRegionInfoLink(parent);
-            MutableComponent notLongerChildLink = buildRegionInfoLink(child);
-            MutableComponent dimensionalLink = buildRegionInfoLink(dimCache.getDim());
-            MutableComponent undoLink = buildRegionActionUndoLink(ctx.getInput(), REMOVE, ADD);
+            Component parentLink = ChatLinkRenderer.render(RegionChatLinks.info(parent));
+            Component notLongerChildLink = ChatLinkRenderer.render(RegionChatLinks.info(child));
+            Component dimensionalLink =  ChatLinkRenderer.render(RegionChatLinks.info(dimCache.getDim()));
+            Component undoLink = buildRegionActionUndoLink(ctx.getInput(), REMOVE, ADD);
             sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.children.remove", "Removed child '%s' from region %s", notLongerChildLink, parentLink).append(" ")
                     .append(undoLink));
             sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.parent.clear", "Reset default parent for %s back to %s", notLongerChildLink, dimensionalLink));
@@ -460,15 +465,15 @@ public final class RegionCommandHelper {
 
     public static int addChildren(CommandContext<CommandSourceStack> ctx, IMarkableRegion parent, IMarkableRegion child) {
         if (!RegionHierarchy.validateParent(child, parent).valid()) {
-            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.arg.region.owned.invalid.containment", "Region %s is not suitable as parent for %s (does not fully contain child region)", buildRegionInfoLink(parent), buildRegionInfoLink(child)));
+            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.arg.region.owned.invalid.containment", "Region %s is not suitable as parent for %s (does not fully contain child region)", ChatLinkRenderer.render(RegionChatLinks.info(parent)), ChatLinkRenderer.render(RegionChatLinks.info(child))));
             return -1;
         }
         RegionHierarchy.setParent(child, parent);
         // LocalRegions.ensureHigherRegionPriorityFor(child, parent.getPriority() + 1);
         RegionManager.get().save(parent.getDim());
-        MutableComponent parentLink = buildRegionInfoLink(parent);
-        MutableComponent childLink = buildRegionInfoLink(child);
-        MutableComponent undoLink = buildRegionActionUndoLink(ctx.getInput(), ADD, REMOVE);
+        Component parentLink = ChatLinkRenderer.render(RegionChatLinks.info(parent));
+        Component childLink = ChatLinkRenderer.render(RegionChatLinks.info(child));
+        Component undoLink = buildRegionActionUndoLink(ctx.getInput(), ADD, REMOVE);
         sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.children.add", "Added child %s to region %s", childLink, parentLink).append(" ")
                 .append(undoLink));
         return Command.SINGLE_SUCCESS;
@@ -479,7 +484,7 @@ public final class RegionCommandHelper {
         if (Integer.MAX_VALUE - newValue > 0) {
             return setPriority(ctx, region, (int) newValue);
         } else {
-            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.warn.region.state.priority.set.invalid", "Unable to change priority for region %s: %s is to high/low", buildRegionInfoLink(region), newValue));
+            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.warn.region.state.priority.set.invalid", "Unable to change priority for region %s: %s is to high/low", ChatLinkRenderer.render(RegionChatLinks.info(region)), newValue));
             return -1;
         }
     }
@@ -493,14 +498,14 @@ public final class RegionCommandHelper {
         if (parent instanceof IMarkableRegion) {
             int parentPriority = ((IMarkableRegion) parent).getPriority();
             if (parentPriority >= priority) {
-                MutableComponent updatePriorityFailMsg = Component.translatableWithFallback("cli.msg.info.region.state.priority.set.fail.to-low", "Unable to set priority for region %s. The priority is not higher than its parents priority", buildRegionInfoLink(region));
+                MutableComponent updatePriorityFailMsg = Component.translatableWithFallback("cli.msg.info.region.state.priority.set.fail.to-low", "Unable to set priority for region %s. The priority is not higher than its parents priority", ChatLinkRenderer.render(RegionChatLinks.info(region)));
                 sendCmdFeedback(ctx.getSource(), updatePriorityFailMsg);
                 return 1;
             }
         }
         boolean existRegionWithSamePriority = LocalRegions.hasAnyRegionWithSamePriority(region, priority);
         if (existRegionWithSamePriority) {
-            MutableComponent updatePriorityFailMsg = Component.translatableWithFallback("cli.msg.info.region.state.priority.set.fail.same", "Unable to set priority for region %s. There is already another region with priority %s.", buildRegionInfoLink(region), priority);
+            MutableComponent updatePriorityFailMsg = Component.translatableWithFallback("cli.msg.info.region.state.priority.set.fail.same", "Unable to set priority for region %s. There is already another region with priority %s.", ChatLinkRenderer.render(RegionChatLinks.info(region)), priority);
             sendCmdFeedback(ctx.getSource(), updatePriorityFailMsg);
             return 1;
         } else {
@@ -510,12 +515,12 @@ public final class RegionCommandHelper {
                 RegionManager.get().save(region);
                 MutableComponent undoLink = buildRegionActionUndoLink(ctx.getInput(), String.valueOf(oldPriority), String.valueOf(priority));
                 sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.state.priority.set.success", "Changed priority for region %s: %s -> %s",
-                                buildRegionInfoLink(region), oldPriority, region.getPriority())
+                                ChatLinkRenderer.render(RegionChatLinks.info(region)), oldPriority, region.getPriority())
                         .append(" ")
                         .append(undoLink));
                 return 0;
             } else {
-                sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.state.priority.set.fail.no-change", "Unable to set priority for region %s. The priority is the same.", buildRegionInfoLink(region)));
+                sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.state.priority.set.fail.no-change", "Unable to set priority for region %s. The priority is the same.", ChatLinkRenderer.render(RegionChatLinks.info(region))));
                 return 1;
             }
         }
@@ -592,15 +597,15 @@ public final class RegionCommandHelper {
         RegionAnchors tpAnchors = region.getTpAnchors();
         var hasAnchor = tpAnchors.hasAnchor(name);
         if (!hasAnchor && !isValidName(name)) {
-            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.tp-anchor.fail-msg.invalid-name", "Teleport Anchor name is invalid. Must be alphanumeric and between 3 and 50 letters.", name, buildRegionInfoLink(region)));
+            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.tp-anchor.fail-msg.invalid-name", "Teleport Anchor name is invalid. Must be alphanumeric and between 3 and 50 letters.", name, ChatLinkRenderer.render(RegionChatLinks.info(region))));
             return -1;
         }
         if (!region.getArea().contains(pos)) {
-            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.tp-anchor.fail-msg.not-contained", "Region %s doesn't contain %s - invalid position for teleport anchor supplied.", buildRegionInfoLink(region), shortBlockPosBracketed(pos), name));
+            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.tp-anchor.fail-msg.not-contained", "Region %s doesn't contain %s - invalid position for teleport anchor supplied.", ChatLinkRenderer.render(RegionChatLinks.info(region)), shortBlockPosBracketed(pos), name));
             return -1;
         }
         if (tpAnchors.hasAnchorWithPos(pos)) {
-            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.tp-anchor.fail-msg.duplicate-pos", "Region %s already contains a Teleport Anchor with the same pos (%s).", buildRegionInfoLink(region), shortBlockPosBracketed(pos)));
+            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.tp-anchor.fail-msg.duplicate-pos", "Region %s already contains a Teleport Anchor with the same pos (%s).", ChatLinkRenderer.render(RegionChatLinks.info(region)), shortBlockPosBracketed(pos)));
             return -1;
         }
         if (tpAnchors.hasAnchor(name, pos)) {
@@ -624,7 +629,7 @@ public final class RegionCommandHelper {
     public static int removeTeleportAnchor(CommandContext<CommandSourceStack> ctx, IMarkableRegion region, String name) {
         RegionAnchors tpAnchors = region.getTpAnchors();
         if (!tpAnchors.hasAnchor(name)) {
-            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.tp-anchor.fail-msg.not-existent", "Teleport anchor '%s' does not exist in %s", name, buildRegionInfoLink(region)));
+            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.tp-anchor.fail-msg.not-existent", "Teleport anchor '%s' does not exist in %s", name, ChatLinkRenderer.render(RegionChatLinks.info(region))));
             return -1;
         }
         TeleportAnchor anchor = tpAnchors.getTpAnchor(name);
@@ -632,7 +637,7 @@ public final class RegionCommandHelper {
         RegionManager.get().save(region);
         // TODO: Trigger update - if tpAnchor is currently visualized, it should be removed
         var blockTpLink = ChatLinkBuilder.buildDimensionalBlockTpLink(region.getDim(), anchor.getPos(), Component.literal(shortBlockPos(anchor.getPos())));
-        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.tp-anchor.removed.msg", "Removed teleport anchor '%s' (at %s ) from %s", name, blockTpLink, buildRegionInfoLink(region)));
+        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.tp-anchor.removed.msg", "Removed teleport anchor '%s' (at %s ) from %s", name, blockTpLink, ChatLinkRenderer.render(RegionChatLinks.info(region))));
         return 0;
     }
 
@@ -645,18 +650,18 @@ public final class RegionCommandHelper {
 
     public static int renameTeleportAnchor(CommandContext<CommandSourceStack> ctx, IMarkableRegion region, String name, String newName) {
         if (!isValidName(name) || !isValidName(newName)) {
-            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.tp-anchor.fail-msg.invalid-name", "Teleport Anchor name is invalid. Must be alphanumeric and between 3 and 50 letters.", name, buildRegionInfoLink(region)));
+            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.tp-anchor.fail-msg.invalid-name", "Teleport Anchor name is invalid. Must be alphanumeric and between 3 and 50 letters.", name, ChatLinkRenderer.render(RegionChatLinks.info(region))));
             return -1;
         }
         RegionAnchors tpAnchors = region.getTpAnchors();
         if (!tpAnchors.hasAnchor(name)) {
-            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.tp-anchor.fail-msg.not-existent", "Teleport anchor '%s' does not exist in %s", name, buildRegionInfoLink(region)));
+            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.tp-anchor.fail-msg.not-existent", "Teleport anchor '%s' does not exist in %s", name, ChatLinkRenderer.render(RegionChatLinks.info(region))));
             return -1;
         }
         if (tpAnchors.hasAnchor(newName)) {
             TeleportAnchor anchor = tpAnchors.getTpAnchor(newName);
             var blockTpLink = ChatLinkBuilder.buildDimensionalBlockTpLink(region.getDim(), anchor.getPos(), Component.literal(shortBlockPos(anchor.getPos())));
-            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.tp-anchor.fail-msg.already-present", "Teleport anchor '%s' %s is already defined in %s", name, blockTpLink, buildRegionInfoLink(region)));
+            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.tp-anchor.fail-msg.already-present", "Teleport anchor '%s' %s is already defined in %s", name, blockTpLink, ChatLinkRenderer.render(RegionChatLinks.info(region))));
             return 1;
         }
         tpAnchors.rename(name, newName);
@@ -768,7 +773,7 @@ public final class RegionCommandHelper {
         } else {
             MutableComponent hint = Component.translatableWithFallback("cli.msg.info.region.flag.add-hint", "Add flag by clicking: %s", buildSuggestAddFlagLink(region));
             sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.flag.not-present", "Region %s does not contain flag '%s'. %",
-                    buildRegionInfoLink(region), regionFlag.getName(), hint));
+                    ChatLinkRenderer.render(RegionChatLinks.info(region)), regionFlag.getName(), hint));
             return 1;
         }
     }
@@ -826,7 +831,7 @@ public final class RegionCommandHelper {
         } else {
             MutableComponent hint = Component.translatableWithFallback("cli.msg.info.region.flag.add-hint", "Add flag by clicking: %s", buildSuggestAddFlagLink(region));
             sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.flag.not-present", "Region %s does not contain flag '%s'. %",
-                    buildRegionInfoLink(region), regionFlag.getName(), hint));
+                    ChatLinkRenderer.render(RegionChatLinks.info(region)), regionFlag.getName(), hint));
             return 1;
         }
     }
@@ -853,7 +858,7 @@ public final class RegionCommandHelper {
         } else {
             MutableComponent hint = Component.translatableWithFallback("cli.msg.info.region.flag.add-hint", "Add flag by clicking: %s", buildSuggestAddFlagLink(region));
             sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.flag.not-present", "Region %s does not contain flag '%s'. %",
-                    buildRegionInfoLink(region), regionFlag.getName(), hint));
+                    ChatLinkRenderer.render(RegionChatLinks.info(region)), regionFlag.getName(), hint));
             return 1;
         }
     }
@@ -874,19 +879,19 @@ public final class RegionCommandHelper {
     public static int showChildren(CommandContext<CommandSourceStack> ctx, IProtectedRegion region) {
         var children = region.getChildren().values();
         if (children.isEmpty()) {
-            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("", "%s has no child regions.", buildRegionInfoLink(region)));
+            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("", "%s has no child regions.", ChatLinkRenderer.render(RegionChatLinks.info(region))));
             return Command.SINGLE_SUCCESS;
         }
 
         MutableComponent msg = Component.literal("Children of ")
-                .append(buildRegionInfoLink(region))
+                .append(ChatLinkRenderer.render(RegionChatLinks.info(region)))
                 .append(": ");
         boolean first = true;
         for (IProtectedRegion child : children) {
             if (!first) {
                 msg.append(", ");
             }
-            msg.append(buildRegionInfoLink(child));
+            msg.append(ChatLinkRenderer.render(RegionChatLinks.info(child)));
             first = false;
         }
         sendCmdFeedback(ctx.getSource(), msg);
@@ -896,10 +901,10 @@ public final class RegionCommandHelper {
     public static int showParent(CommandContext<CommandSourceStack> ctx, IProtectedRegion region) {
         IProtectedRegion parent = region.getParent();
         if (parent == null || parent == region) {
-            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("", "%s has no parent.", buildRegionInfoLink(region)));
+            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("", "%s has no parent.", ChatLinkRenderer.render(RegionChatLinks.info(region))));
             return Command.SINGLE_SUCCESS;
         }
-        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("", "Parent of %s: %s", buildRegionInfoLink(region), buildRegionInfoLink(parent)));
+        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("", "Parent of %s: %s", ChatLinkRenderer.render(RegionChatLinks.info(region)), ChatLinkRenderer.render(RegionChatLinks.info(parent))));
         return Command.SINGLE_SUCCESS;
     }
 
@@ -916,7 +921,7 @@ public final class RegionCommandHelper {
 
     public static int showHierarchyTest(CommandContext<CommandSourceStack> ctx, IProtectedRegion region) {
         MutableComponent out = Component.literal("");
-        out.append(buildRegionInfoLink(region));
+        out.append(ChatLinkRenderer.render(RegionChatLinks.info(region)));
         List<IProtectedRegion> children = new ArrayList<>(region.getChildren().values());
         // optional: stable output
         children.sort(Comparator.comparing(IProtectedRegion::getName));
@@ -932,7 +937,7 @@ public final class RegionCommandHelper {
         out.append("\n")
                 .append(prefix)
                 .append(isLast ? ELBOW : TEE)
-                .append(buildRegionInfoLink(node));
+                .append(ChatLinkRenderer.render(RegionChatLinks.info(node)));
         List<IProtectedRegion> children = new ArrayList<>(node.getChildren().values());
         children.sort(Comparator.comparing(IProtectedRegion::getName));
         for (int i = 0; i < children.size(); i++) {
@@ -945,7 +950,7 @@ public final class RegionCommandHelper {
         if (!root) {
             out.append("\n");
         }
-        out.append(indent).append(buildRegionInfoLink(region));
+        out.append(indent).append(ChatLinkRenderer.render(RegionChatLinks.info(region)));
         var children = new ArrayList<>(region.getChildren().values());
         for (int i = 0; i < children.size(); i++) {
             boolean last = i == children.size() - 1;
@@ -962,7 +967,7 @@ public final class RegionCommandHelper {
             if (i > 0) {
                 msg.append(" -> ");
             }
-            msg.append(buildRegionInfoLink(path.get(i)));
+            msg.append(ChatLinkRenderer.render(RegionChatLinks.info((path.get(i)))));
         }
         sendCmdFeedback(ctx.getSource(), msg);
         return Command.SINGLE_SUCCESS;
@@ -972,7 +977,7 @@ public final class RegionCommandHelper {
         IProtectedRegion oldParent = child.getParent();
         try {
             RegionHierarchy.detach(child);
-            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("", "Detached %s from %s.", buildRegionInfoLink(child), buildRegionInfoLink(oldParent)));
+            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("", "Detached %s from %s.", ChatLinkRenderer.render(RegionChatLinks.info(child)), ChatLinkRenderer.render(RegionChatLinks.info(oldParent))));
             RegionManager.get().save(child);
             return Command.SINGLE_SUCCESS;
         } catch (IllegalArgumentException ex) {
@@ -984,7 +989,7 @@ public final class RegionCommandHelper {
     public static int attachChild(CommandContext<CommandSourceStack> ctx, IProtectedRegion parent, IProtectedRegion child) {
         try {
             RegionHierarchy.attachChild(parent, child);
-            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("", "Attached child %s to %s.", buildRegionInfoLink(child), buildRegionInfoLink(parent)));
+            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("", "Attached child %s to %s.", ChatLinkRenderer.render(RegionChatLinks.info(child)), ChatLinkRenderer.render(RegionChatLinks.info(parent))));
             RegionManager.get().save(child);
             return Command.SINGLE_SUCCESS;
         } catch (IllegalArgumentException ex) {
@@ -996,7 +1001,7 @@ public final class RegionCommandHelper {
     public static int detachChild(CommandContext<CommandSourceStack> ctx, IProtectedRegion parent, IProtectedRegion child) {
         try {
             RegionHierarchy.detachChild(parent, child);
-            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("", "Detached child %s from %s.", buildRegionInfoLink(child), buildRegionInfoLink(parent)));
+            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("", "Detached child %s from %s.", ChatLinkRenderer.render(RegionChatLinks.info(child)), ChatLinkRenderer.render(RegionChatLinks.info(parent))));
             RegionManager.get().save(child);
             return Command.SINGLE_SUCCESS;
         } catch (IllegalArgumentException ex) {
@@ -1007,7 +1012,7 @@ public final class RegionCommandHelper {
 
     public static int detachChildren(CommandContext<CommandSourceStack> ctx, IProtectedRegion parent) {
         int detached = RegionHierarchy.detachChildren(parent);
-        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("", "Detached %s child region(s) from %s.", detached, buildRegionInfoLink(parent)));
+        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("", "Detached %s child region(s) from %s.", detached, ChatLinkRenderer.render(RegionChatLinks.info(parent))));
         RegionManager.get().save(parent);
         return Command.SINGLE_SUCCESS;
     }
@@ -1015,7 +1020,7 @@ public final class RegionCommandHelper {
     public static int attachParent(CommandContext<CommandSourceStack> ctx, IProtectedRegion child, IProtectedRegion parent) {
         try {
             RegionHierarchy.attach(child, parent);
-            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("", "Attached %s to parent %s.", buildRegionInfoLink(child), buildRegionInfoLink(parent)));
+            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("", "Attached %s to parent %s.", ChatLinkRenderer.render(RegionChatLinks.info(child)), ChatLinkRenderer.render(RegionChatLinks.info(parent))));
             RegionManager.get().save(child);
             return Command.SINGLE_SUCCESS;
         } catch (IllegalArgumentException ex) {
@@ -1031,7 +1036,7 @@ public final class RegionCommandHelper {
             return 0;
         }
         RegionHierarchy.setParent(child, parent);
-        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("","Added region %s to %s", buildRegionInfoLink(child), buildRegionInfoLink(parent) ));
+        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("","Added region %s to %s", ChatLinkRenderer.render(RegionChatLinks.info(child)), ChatLinkRenderer.render(RegionChatLinks.info(parent)) ));
         return Command.SINGLE_SUCCESS;
     }
 }

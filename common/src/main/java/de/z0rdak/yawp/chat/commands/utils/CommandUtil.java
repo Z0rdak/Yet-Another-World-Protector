@@ -14,9 +14,13 @@ import de.z0rdak.yawp.api.commands.CommandConstants;
 import de.z0rdak.yawp.api.core.RegionManager;
 import de.z0rdak.yawp.api.events.flag.FlagEvent;
 import de.z0rdak.yawp.api.permission.Permissions;
+import de.z0rdak.yawp.chat.commands.builder.RegionCommands;
 import de.z0rdak.yawp.chat.commands.suggestions.flag.ExistingFlagsSuggestionProvider;
 import de.z0rdak.yawp.chat.commands.suggestions.flag.MissingFlagsSuggestionProvider;
 import de.z0rdak.yawp.chat.commands.suggestions.TeleportAnchorSuggestionProvider;
+import de.z0rdak.yawp.chat.links.ChatLink;
+import de.z0rdak.yawp.chat.links.ChatLinkRenderer;
+import de.z0rdak.yawp.chat.links.RegionChatLinks;
 import de.z0rdak.yawp.core.flag.BooleanFlag;
 import de.z0rdak.yawp.core.flag.FlagState;
 import de.z0rdak.yawp.core.flag.IFlag;
@@ -56,7 +60,6 @@ import static de.z0rdak.yawp.chat.commands.utils.ArgumentUtil.*;
 import static de.z0rdak.yawp.chat.components.ChatComponentBuilder.*;
 import static de.z0rdak.yawp.api.MessageSender.sendCmdFeedback;
 import static de.z0rdak.yawp.api.MessageSender.sendError;
-import static de.z0rdak.yawp.chat.components.ChatLinkBuilder.buildRegionInfoLink;
 import static net.minecraft.ChatFormatting.RED;
 
 public class CommandUtil {
@@ -321,7 +324,7 @@ public class CommandUtil {
         RegionManager.get().save(region);
         MutableComponent undoLink = ChatLinkBuilder.buildRegionActionUndoLink(ctx.getInput(), String.valueOf(!activate), String.valueOf(activate));
         MutableComponent msg = Component.translatableWithFallback("cli.msg.info.region.state.enable.set.value", "Region state of %s is now: %s",
-                ChatLinkBuilder.buildRegionInfoLink(region), region.isActive() ? "active" : "inactive");
+                ChatLinkRenderer.render(RegionChatLinks.info(region)), region.isActive() ? "active" : "inactive");
         sendCmdFeedback(ctx.getSource(), Components.substitutable("%s %s", msg, undoLink));
         return 0;
     }
@@ -331,7 +334,7 @@ public class CommandUtil {
         RegionManager.get().save(region);
         MutableComponent undoLink = ChatLinkBuilder.buildRegionActionUndoLink(ctx.getInput(), String.valueOf(!showAlert), String.valueOf(showAlert));
         MutableComponent msg = Component.translatableWithFallback("cli.msg.info.state.alert.set.value", "Flag messages of %s are now: %s",
-                ChatLinkBuilder.buildRegionInfoLink(region), region.isMuted() ? "muted" : "active");
+                ChatLinkRenderer.render(RegionChatLinks.info(region)), region.isMuted() ? "muted" : "active");
         sendCmdFeedback(ctx.getSource(), Components.substitutable("%s %s", msg, undoLink));
         return 0;
     }
@@ -393,14 +396,14 @@ public class CommandUtil {
         if (region.getGroup(group).hasPlayer(playerUuid)) {
             region.removePlayer(playerUuid, group);
             MutableComponent msg = Component.translatableWithFallback("cli.msg.info.region.group.player.removed", "Removed player '%s' (group '%s') from %s", playerInfo, group,
-                    ChatLinkBuilder.buildRegionInfoLink(region));
+                    ChatLinkRenderer.render(RegionChatLinks.info(region)));
             sendCmdFeedback(ctx.getSource(), Components.substitutable("%s %s", msg, undoLink));
             RegionManager.get().save(region);
             return 0;
         }
 
         MutableComponent msg = Component.translatableWithFallback("cli.msg.info.region.group.player.not-present", "Player '%s' (group '%s') is not present in %s", playerInfo, group,
-                ChatLinkBuilder.buildRegionInfoLink(region));
+                ChatLinkRenderer.render(RegionChatLinks.info(region)));
         sendCmdFeedback(ctx.getSource(), msg);
         return 1;
     }
@@ -490,7 +493,7 @@ public class CommandUtil {
     }
 
     private static int addPlayer(CommandContext<CommandSourceStack> ctx, UUID uuid, String name, IProtectedRegion region, String group) {
-        MutableComponent regionInfoLink = ChatLinkBuilder.buildRegionInfoLink(region);
+        Component regionInfoLink = ChatLinkRenderer.render(RegionChatLinks.info(region));
         MutableComponent undoLink = ChatLinkBuilder.buildRegionActionUndoLink(ctx.getInput(), ADD, REMOVE);
         if (!region.hasPlayer(uuid, group)) {
             region.addPlayer(uuid, name, group);
@@ -525,13 +528,13 @@ public class CommandUtil {
             region.removeFlag(flag.name());
             RegionManager.get().save(region);
             MutableComponent msg = Component.translatableWithFallback("cli.msg.flag.removed", "Removed flag '%s' from %s", flag.name(),
-                    ChatLinkBuilder.buildRegionInfoLink(region));
+                    ChatLinkRenderer.render(RegionChatLinks.info(region)));
             MutableComponent undoLink = ChatLinkBuilder.buildRegionActionUndoLink(ctx.getInput(), REMOVE, ADD);
             sendCmdFeedback(ctx.getSource(), Components.substitutable("%s %s", msg, undoLink));
             return 0;
         } else {
             MutableComponent msg = Component.translatableWithFallback("cli.msg.flag.not-present", "Flag '%s' is not present in %s", flag.name(),
-                    ChatLinkBuilder.buildRegionInfoLink(region));
+                    ChatLinkRenderer.render(RegionChatLinks.info(region)));
             sendCmdFeedback(ctx.getSource(), msg);
             return 1;
         }
@@ -539,7 +542,7 @@ public class CommandUtil {
 
     public static int copyRegionFlags(CommandContext<CommandSourceStack> ctx, IProtectedRegion srcRegion, IProtectedRegion targetRegion) {
         if (srcRegion.getFlags().isEmpty()) {
-            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.flag.empty", "No flags defined in %s", ChatLinkBuilder.buildRegionInfoLink(srcRegion)));
+            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.flag.empty", "No flags defined in %s", ChatLinkRenderer.render(RegionChatLinks.info(srcRegion))));
             return 1;
         }
         // get the flags which are in the srcRegion but not in the targetRegion
@@ -549,7 +552,7 @@ public class CommandUtil {
         // flagsToCopy.forEach(region::addFlag);
         srcRegion.getFlags().flags().forEach(targetRegion::addFlag);
         RegionManager.get().save(targetRegion);
-        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.copy.region.flags", "Copied %s flag(s) from region %s to %s", flagsToCopy.size(), ChatLinkBuilder.buildRegionInfoLink(srcRegion), ChatLinkBuilder.buildRegionInfoLink(targetRegion)));
+        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.copy.region.flags", "Copied %s flag(s) from region %s to %s", flagsToCopy.size(), ChatLinkRenderer.render(RegionChatLinks.info(srcRegion)), ChatLinkRenderer.render(RegionChatLinks.info(targetRegion))));
         return 0;
     }
 
@@ -560,7 +563,7 @@ public class CommandUtil {
             regionTarget.setPriority(regionSource.getPriority());
         }
         RegionManager.get().save(targetRegion);
-        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.copy.region.state", "Copied state from region %s to %s", ChatLinkBuilder.buildRegionInfoLink(srcRegion), ChatLinkBuilder.buildRegionInfoLink(targetRegion)));
+        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.copy.region.state", "Copied state from region %s to %s", ChatLinkRenderer.render(RegionChatLinks.info(srcRegion)), ChatLinkRenderer.render(RegionChatLinks.info(targetRegion))));
         return 0;
     }
 
@@ -574,10 +577,10 @@ public class CommandUtil {
 
             srcRegion.getGroup(group).getPlayers().forEach((uuid, name) -> targetRegion.getGroup(group).addPlayer(uuid, name));
             RegionManager.get().save(targetRegion);
-            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.copy.region.players", "Copied %s player(s) of group '%s' from %s to %s", playerEntriesToCopy.size(), group, ChatLinkBuilder.buildRegionInfoLink(srcRegion), ChatLinkBuilder.buildRegionInfoLink(targetRegion)));
+            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.copy.region.players", "Copied %s player(s) of group '%s' from %s to %s", playerEntriesToCopy.size(), group, ChatLinkRenderer.render(RegionChatLinks.info(srcRegion)), ChatLinkRenderer.render(RegionChatLinks.info(targetRegion))));
             return 0;
         }
-        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.group.player.empty", "No players defined as '%s' in %s", group, ChatLinkBuilder.buildRegionInfoLink(srcRegion)));
+        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.group.player.empty", "No players defined as '%s' in %s", group, ChatLinkRenderer.render(RegionChatLinks.info(srcRegion))));
         return 1;
     }
 
@@ -589,13 +592,13 @@ public class CommandUtil {
     public static int clearFlags(CommandContext<CommandSourceStack> ctx, IProtectedRegion region) {
         int amount = region.getFlags().size();
         if (amount == 0) {
-            MutableComponent feedbackMsg = Component.translatableWithFallback("cli.msg.info.region.flag.empty", "No flags defined in %s", ChatLinkBuilder.buildRegionInfoLink(region));
+            MutableComponent feedbackMsg = Component.translatableWithFallback("cli.msg.info.region.flag.empty", "No flags defined in %s", ChatLinkRenderer.render(RegionChatLinks.info(region)));
             sendCmdFeedback(ctx.getSource(), feedbackMsg);
             return 1;
         }
         Collection<IFlag> flags = region.getFlags().flags(); // TODO: Undo action link
         region.getFlags().clear();
-        MutableComponent feedbackMsg = Component.translatableWithFallback("cli.msg.info.region.flag.cleared", "Removed %s flag(s) from %s", amount, ChatLinkBuilder.buildRegionInfoLink(region));
+        MutableComponent feedbackMsg = Component.translatableWithFallback("cli.msg.info.region.flag.cleared", "Removed %s flag(s) from %s", amount, ChatLinkRenderer.render(RegionChatLinks.info(region)));
         sendCmdFeedback(ctx.getSource(), feedbackMsg);
         RegionManager.get().save(region);
         return 0;
@@ -608,12 +611,12 @@ public class CommandUtil {
     public static int clearPlayers(CommandContext<CommandSourceStack> ctx, IProtectedRegion region, String groupName) {
         int amount = region.getGroup(groupName).getPlayers().size();
         if (amount == 0) {
-            MutableComponent feedbackMsg = Component.translatableWithFallback("cli.msg.info.region.players.empty", "No players (group '%s') present in %s", ChatLinkBuilder.buildRegionInfoLink(region), groupName);
+            MutableComponent feedbackMsg = Component.translatableWithFallback("cli.msg.info.region.players.empty", "No players (group '%s') present in %s", ChatLinkRenderer.render(RegionChatLinks.info(region)), groupName);
             sendCmdFeedback(ctx.getSource(), feedbackMsg);
             return 1;
         }
         region.getGroup(groupName).clearPlayers();
-        MutableComponent feedbackMsg = Component.translatableWithFallback("cli.msg.info.region.players.cleared", "Cleared %s players of group '%s' for %s\",", ChatLinkBuilder.buildRegionInfoLink(region), amount, groupName);
+        MutableComponent feedbackMsg = Component.translatableWithFallback("cli.msg.info.region.players.cleared", "Cleared %s players of group '%s' for %s\",", ChatLinkRenderer.render(RegionChatLinks.info(region)), amount, groupName);
         sendCmdFeedback(ctx.getSource(), feedbackMsg);
         RegionManager.get().save(region);
         return 0;
@@ -661,13 +664,13 @@ public class CommandUtil {
             RegionManager.get().save(region);
             MutableComponent flagLink = ChatLinkBuilder.buildFlagInfoLink(region, iFlag);
             MutableComponent msg = Component.translatableWithFallback("cli.msg.flag.added", "Added flag '%s' to %s",
-                    flagLink, ChatLinkBuilder.buildRegionInfoLink(region));
+                    flagLink, ChatLinkRenderer.render(RegionChatLinks.info(region)));
             MutableComponent undoLink = ChatLinkBuilder.buildRegionActionUndoLink(ctx.getInput(), ADD, REMOVE);
             sendCmdFeedback(ctx.getSource(), Components.substitutable("%s %s", msg, undoLink));
             return 0;
         } else {
             MutableComponent msg = Component.translatableWithFallback("cli.msg.flag.present", "Flag '%s' is already present in %s", flag.name(),
-                    ChatLinkBuilder.buildRegionInfoLink(region));
+                    ChatLinkRenderer.render(RegionChatLinks.info(region)));
             sendCmdFeedback(ctx.getSource(), msg);
             return 1;
         }

@@ -7,6 +7,8 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import de.z0rdak.yawp.api.FlagRegister;
 import de.z0rdak.yawp.chat.commands.utils.ArgumentUtil;
+import de.z0rdak.yawp.chat.links.ChatLinkRenderer;
+import de.z0rdak.yawp.chat.links.RegionChatLinks;
 import de.z0rdak.yawp.core.flag.IFlag;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -17,7 +19,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 import static de.z0rdak.yawp.api.MessageSender.sendCmdFeedback;
-import static de.z0rdak.yawp.chat.components.ChatLinkBuilder.buildRegionInfoLink;
+
 
 public class MissingFlagsSuggestionProvider implements SuggestionProvider<CommandSourceStack> {
     @Override
@@ -30,7 +32,7 @@ public class MissingFlagsSuggestionProvider implements SuggestionProvider<Comman
         flags.removeAll(flagsInRegion);
         if (flags.isEmpty()){
             if (ctx.getSource().getPlayer() instanceof ServerPlayer player){
-                sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.flag.all-flags", "Region %s already contains all flags!", buildRegionInfoLink(region)));
+                sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.info.region.flag.all-flags", "Region %s already contains all flags!", ChatLinkRenderer.render(RegionChatLinks.info(region))));
             }
             return Suggestions.empty();
         }

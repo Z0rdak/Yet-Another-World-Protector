@@ -6,6 +6,8 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import de.z0rdak.yawp.api.core.RegionManager;
 import de.z0rdak.yawp.chat.commands.utils.ArgumentUtil;
+import de.z0rdak.yawp.chat.links.ChatLinkRenderer;
+import de.z0rdak.yawp.chat.links.RegionChatLinks;
 import de.z0rdak.yawp.core.region.IMarkableRegion;
 import de.z0rdak.yawp.data.region.LevelData;
 import de.z0rdak.yawp.chat.components.ChatLinkBuilder;
@@ -17,7 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.concurrent.CompletableFuture;
 
 import static de.z0rdak.yawp.api.MessageSender.overLayMessage;
-import static de.z0rdak.yawp.chat.components.ChatLinkBuilder.buildRegionInfoLink;
+
 
 /**
  * Suggests regions that can be assigned as children of the region supplied
@@ -56,7 +58,7 @@ public class ValidChildRegionSuggestionProvider implements SuggestionProvider<Co
                 .toList();
         if (validChildren.isEmpty()) {
             if (ctx.getSource().getPlayer() instanceof ServerPlayer player) {
-                overLayMessage(player ,Component.translatableWithFallback("cli.arg.region.add.child.no-valid", "There are no valid child regions for region %s.", ChatLinkBuilder.buildRegionInfoLink(parent)));
+                overLayMessage(player ,Component.translatableWithFallback("cli.arg.region.add.child.no-valid", "There are no valid child regions for region %s.", ChatLinkRenderer.render(RegionChatLinks.info(parent))));
             }
             return Suggestions.empty();
         }

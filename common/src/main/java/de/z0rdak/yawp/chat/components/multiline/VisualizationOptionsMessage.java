@@ -1,5 +1,7 @@
 package de.z0rdak.yawp.chat.components.multiline;
 
+import de.z0rdak.yawp.chat.links.ChatLinkRenderer;
+import de.z0rdak.yawp.chat.links.RegionChatLinks;
 import de.z0rdak.yawp.core.visuals.DisplayType;
 import de.z0rdak.yawp.core.area.IMarkableArea;
 import de.z0rdak.yawp.core.region.IMarkableRegion;
@@ -38,7 +40,7 @@ public class VisualizationOptionsMessage implements MultiLineMessage<IMarkableAr
     @Override
     public List<Component> getLines() {
         infoLines.clear();
-        var header = buildHeader(Component.translatableWithFallback("cli.msg.info.header.of", "== %s of %s ==", buildRegionVisualizationLink(region), buildRegionInfoLink(region)));
+        var header = buildHeader(Component.translatableWithFallback("cli.msg.info.header.of", "== %s of %s ==", buildRegionVisualizationLink(region), ChatLinkRenderer.render(RegionChatLinks.info(region))));
         var showSubject = Component.translatableWithFallback("cli.msg.info.region.visualization.show", "Show");
         var hideSubject = Component.translatableWithFallback("cli.msg.info.region.visualization.hide", "Hide");
         var hierarchySubject = Component.translatableWithFallback("cli.msg.info.region.visualization.hierarchy", "Hierarchy");

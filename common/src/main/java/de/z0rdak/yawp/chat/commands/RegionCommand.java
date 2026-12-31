@@ -40,7 +40,6 @@ import static de.z0rdak.yawp.chat.commands.utils.ArgumentUtil.*;
 import static de.z0rdak.yawp.chat.commands.utils.ArgumentUtil.getRegionArgument;
 import static de.z0rdak.yawp.util.Constants.MAX_BUILD_LIMIT;
 import static de.z0rdak.yawp.util.Constants.MIN_BUILD_LIMIT;
-import static de.z0rdak.yawp.chat.components.ChatLinkBuilder.buildRegionInfoLink;
 
 
 class RegionCommand {

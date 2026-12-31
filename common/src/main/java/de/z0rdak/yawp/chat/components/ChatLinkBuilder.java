@@ -123,20 +123,6 @@ public class ChatLinkBuilder {
         return buildExecuteCmdComponent(wikiLinkHover, wikiLink, "https://discord.gg/XDPEjB4Nr4", OPEN_URL, AQUA);
     }
 
-    public static MutableComponent buildRegionInfoLink(IProtectedRegion region) {
-        return buildRegionInfoLink(region, Component.translatableWithFallback("cli.msg.info.region.link.hover", "Show region info for %s", region.getName()));
-    }
-
-    public static MutableComponent buildRegionInfoLink(IProtectedRegion region, MutableComponent linkText, MutableComponent hoverText) {
-        String cmd = Commands.buildRegionInfoCmd(region);
-        return buildExecuteCmdLink(linkText, hoverText, cmd, RUN_COMMAND, LINK_COLOR);
-    }
-
-    public static MutableComponent buildRegionInfoLink(IProtectedRegion region, MutableComponent hoverText) {
-        MutableComponent linkText = Component.literal(region.getName());
-        return buildRegionInfoLink(region, linkText, hoverText);
-    }
-
     public static MutableComponent buildRegionAreaLink(IMarkableRegion region) {
         String showSpatialPropLink = buildCommandStr(CommandConstants.LOCAL.toString(), region.getDim().identifier().toString(), region.getName(), AREA.toString());
         MutableComponent spatialPropLinkText = Component.translatableWithFallback("cli.msg.info.region.area.link.text", "Area Properties");

@@ -1,6 +1,8 @@
 package de.z0rdak.yawp.chat.components.multiline;
 
 import de.z0rdak.yawp.api.commands.CommandConstants;
+import de.z0rdak.yawp.chat.links.ChatLinkRenderer;
+import de.z0rdak.yawp.chat.links.RegionChatLinks;
 import de.z0rdak.yawp.core.region.IMarkableRegion;
 import de.z0rdak.yawp.core.region.IProtectedRegion;
 import de.z0rdak.yawp.core.region.RegionType;
@@ -127,7 +129,7 @@ public class RegionStateMessage implements MultiLineMessage<IProtectedRegion> {
     @Override
     public List<Component> getLines() {
         // == [state] for [<name>] ==
-        MutableComponent header = buildHeader(Component.translatableWithFallback("cli.msg.info.header.for", "== %s for %s ==", buildRegionStateLink(this.region), ChatLinkBuilder.buildRegionInfoLink(this.region)));
+        MutableComponent header = buildHeader(Component.translatableWithFallback("cli.msg.info.header.for", "== %s for %s ==", buildRegionStateLink(this.region), ChatLinkRenderer.render(RegionChatLinks.info(this.region))));
         this.regionState.add(header);
         MutableComponent regionEnableComponent = buildRegionEnableComponent(this.region);
         MutableComponent regionAlertComponent = buildRegionAlertToggleLink(this.region);

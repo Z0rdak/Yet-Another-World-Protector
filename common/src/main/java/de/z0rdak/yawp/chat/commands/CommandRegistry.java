@@ -13,6 +13,8 @@ import de.z0rdak.yawp.chat.commands.suggestions.level.CurrentLevelRegionSuggesti
 import de.z0rdak.yawp.chat.commands.suggestions.level.LevelRegionSuggestionProvider;
 import de.z0rdak.yawp.chat.commands.suggestions.level.TrackedLevelSuggestionProvider;
 import de.z0rdak.yawp.chat.commands.suggestions.level.UntrackedLevelSuggestionProvider;
+import de.z0rdak.yawp.chat.links.ChatLinkRenderer;
+import de.z0rdak.yawp.chat.links.RegionChatLinks;
 import de.z0rdak.yawp.util.Constants;
 import de.z0rdak.yawp.core.area.AreaType;
 import de.z0rdak.yawp.core.area.CuboidArea;
@@ -189,11 +191,11 @@ public final class CommandRegistry {
         var maybeLrd = RegionManager.get().getLevelRegionData(level.dimension());
         if (maybeLrd.isPresent()) {
             var lrd = maybeLrd.get();
-            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.global.level.already-tracked", "The level '%s' is already tracked.", buildRegionInfoLink(lrd.getDim())));
+            sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.global.level.already-tracked", "The level '%s' is already tracked.", ChatLinkRenderer.render(RegionChatLinks.info(lrd.getDim()))));
             return 1;
         }
         var levelRegionData = RegionManager.get().trackLevel(level.dimension());
-        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.global.level.tracked", "The level '%s' is now tracked and available to create regions.", buildRegionInfoLink(levelRegionData.getDim())));
+        sendCmdFeedback(ctx.getSource(), Component.translatableWithFallback("cli.msg.global.level.tracked", "The level '%s' is now tracked and available to create regions.", ChatLinkRenderer.render(RegionChatLinks.info(levelRegionData.getDim()))));
         return 0;
     }
 

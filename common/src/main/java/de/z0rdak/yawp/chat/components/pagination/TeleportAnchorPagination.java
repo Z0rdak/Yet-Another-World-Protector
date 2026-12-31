@@ -1,6 +1,8 @@
 package de.z0rdak.yawp.chat.components.pagination;
 
 import de.z0rdak.yawp.api.commands.Commands;
+import de.z0rdak.yawp.chat.links.ChatLinkRenderer;
+import de.z0rdak.yawp.chat.links.RegionChatLinks;
 import de.z0rdak.yawp.core.area.anchors.TeleportAnchor;
 import de.z0rdak.yawp.core.region.IMarkableRegion;
 import de.z0rdak.yawp.core.region.IProtectedRegion;
@@ -31,7 +33,7 @@ public class TeleportAnchorPagination extends BasePaginationMessage<TeleportAnch
     }
 
     public static MutableComponent buildTeleportAnchorInfoHeader(IProtectedRegion region, MutableComponent flagListLink) {
-        return buildHeader(Component.translatableWithFallback("cli.msg.info.header.in", "== %s in %s ==", flagListLink, buildRegionInfoLink(region)));
+        return buildHeader(Component.translatableWithFallback("cli.msg.info.header.in", "== %s in %s ==", flagListLink, ChatLinkRenderer.render(RegionChatLinks.info(region))));
     }
 
     public static List<Component> buildTeleportAnchorEntries(IMarkableRegion region, List<TeleportAnchor> tpAnchors) {
@@ -108,7 +110,7 @@ public class TeleportAnchorPagination extends BasePaginationMessage<TeleportAnch
 
     @Override
     public Component noContentMsg() {
-        return Component.translatableWithFallback("cli.msg.info.region.tp-anchor.empty", "No teleport anchors defined in %s", buildRegionInfoLink(region));
+        return Component.translatableWithFallback("cli.msg.info.region.tp-anchor.empty", "No teleport anchors defined in %s", ChatLinkRenderer.render(RegionChatLinks.info(region)));
     }
 
     @Override

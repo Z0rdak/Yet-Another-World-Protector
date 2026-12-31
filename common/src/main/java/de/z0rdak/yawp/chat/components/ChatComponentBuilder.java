@@ -1,6 +1,8 @@
 package de.z0rdak.yawp.chat.components;
 
 import de.z0rdak.yawp.api.commands.CommandConstants;
+import de.z0rdak.yawp.chat.links.ChatLinkRenderer;
+import de.z0rdak.yawp.chat.links.RegionChatLinks;
 import de.z0rdak.yawp.core.area.CuboidArea;
 import de.z0rdak.yawp.core.area.IMarkableArea;
 import de.z0rdak.yawp.core.area.SphereArea;
@@ -214,12 +216,12 @@ public class ChatComponentBuilder {
 
     public static MutableComponent buildGroupListHeader(IProtectedRegion region, String group) {
         MutableComponent groupLink = buildGroupLink(region, group, getGroupSize(region, group));
-        return buildHeader(Component.translatableWithFallback("cli.msg.info.header.in", "== %s in %s ==", groupLink, buildRegionInfoLink(region)));
+        return buildHeader(Component.translatableWithFallback("cli.msg.info.header.in", "== %s in %s ==", groupLink, ChatLinkRenderer.render(RegionChatLinks.info(region))));
     }
 
     public static MutableComponent buildGroupTypeHeader(IProtectedRegion region, String group, GroupType groupType) {
         String fallback = "== Region '%s' " + groupType.name + " in %s ==";
-        return Component.translatableWithFallback("cli.msg.info.region.group." + groupType.name + ".list", fallback, buildRegionInfoLink(region), group);
+        return Component.translatableWithFallback("cli.msg.info.region.group." + groupType.name + ".list", fallback, ChatLinkRenderer.render(RegionChatLinks.info(region)), group);
     }
 
     public static MutableComponent buildFlagStateComponent(IProtectedRegion region, IFlag flag) {
@@ -279,7 +281,7 @@ public class ChatComponentBuilder {
         MutableComponent regionRemoveLink;
         switch (parent.getRegionType()) {
             case GLOBAL: {
-                regionRemoveLink = Components.substitutable("%s %s", buildDimResetComponent((DimensionalRegion) region), buildRegionInfoLink(region));
+                regionRemoveLink = Components.substitutable("%s %s", buildDimResetComponent((DimensionalRegion) region), ChatLinkRenderer.render(RegionChatLinks.info(region)));
                 break;
             }
             case DIMENSION: {
@@ -288,16 +290,16 @@ public class ChatComponentBuilder {
                 MutableComponent childCompInfo = Component.translatableWithFallback("cli.msg.info.dim.region.child.hover", "This is a direct child region of the Dimensional Region");
                 MutableComponent childIndicator = buildTextWithHoverAndBracketsMsg(Component.literal("*"), childCompInfo, GOLD);
                 if (parent.hasChild(region)) {
-                    regionInfoLinkWithIndicator = Components.substitutable("%s%s", buildRegionInfoLink(region), childIndicator);
+                    regionInfoLinkWithIndicator = Components.substitutable("%s%s", ChatLinkRenderer.render(RegionChatLinks.info(region)), childIndicator);
                 } else {
-                    regionInfoLinkWithIndicator = Components.substitutable("%s", buildRegionInfoLink(region));
+                    regionInfoLinkWithIndicator = Components.substitutable("%s", ChatLinkRenderer.render(RegionChatLinks.info(region)));
                 }
                 removeLink = buildDimSuggestRegionRemovalLink((IMarkableRegion) region);
                 regionRemoveLink = Components.substitutable("%s %s", removeLink, regionInfoLinkWithIndicator);
                 break;
             }
             case LOCAL: {
-                regionRemoveLink = Components.substitutable("%s %s", buildRegionRemoveChildLink(parent, region), buildRegionInfoLink(region));
+                regionRemoveLink = Components.substitutable("%s %s", buildRegionRemoveChildLink(parent, region), ChatLinkRenderer.render(RegionChatLinks.info(region)));
                 break;
             }
             default:
@@ -407,6 +409,6 @@ public class ChatComponentBuilder {
     public static MutableComponent buildFlagInfoHeader(IProtectedRegion region, IFlag flag) {
         return buildHeader(Component.translatableWithFallback("cli.msg.info.header.flag.in", "== Flag %s in %s ==",
                 buildFlagInfoLink(region, flag),
-                buildRegionInfoLink(region)));
+                ChatLinkRenderer.render(RegionChatLinks.info(region))));
     }
 }

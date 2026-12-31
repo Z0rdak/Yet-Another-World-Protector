@@ -11,6 +11,8 @@ import de.z0rdak.yawp.api.Flag;
 import de.z0rdak.yawp.api.FlagRegister;
 import de.z0rdak.yawp.api.commands.CommandConstants;
 import de.z0rdak.yawp.api.core.RegionManager;
+import de.z0rdak.yawp.chat.links.ChatLinkRenderer;
+import de.z0rdak.yawp.chat.links.RegionChatLinks;
 import de.z0rdak.yawp.util.Constants;
 import de.z0rdak.yawp.core.visuals.DisplayType;
 import de.z0rdak.yawp.core.flag.FlagState;
@@ -41,7 +43,7 @@ import java.util.stream.Collectors;
 
 import static de.z0rdak.yawp.api.MessageSender.sendCmdFeedback;
 import static de.z0rdak.yawp.api.commands.CommandConstants.*;
-import static de.z0rdak.yawp.chat.components.ChatLinkBuilder.buildRegionInfoLink;
+
 
 public class ArgumentUtil {
 
@@ -450,7 +452,7 @@ public class ArgumentUtil {
                 return region.getFlag(flag.name());
             } else {
                 MutableComponent flagAddHint = Component.translatableWithFallback("cli.msg.info.region.flag.add-hint", "Add flag by clicking: %s", ChatLinkBuilder.buildAddFlagLink(region, flag.name()));
-                MutableComponent flagNotPresentInfo = Component.translatableWithFallback("cli.msg.info.region.flag.not-present", "Region %s does not contain flag '%s'. %s", buildRegionInfoLink(region), flagIdentifier, flagAddHint);
+                MutableComponent flagNotPresentInfo = Component.translatableWithFallback("cli.msg.info.region.flag.not-present", "Region %s does not contain flag '%s'. %s", ChatLinkRenderer.render(RegionChatLinks.info(region)), flagIdentifier, flagAddHint);
                 sendCmdFeedback(ctx.getSource(), flagNotPresentInfo);
                 return null;
             }

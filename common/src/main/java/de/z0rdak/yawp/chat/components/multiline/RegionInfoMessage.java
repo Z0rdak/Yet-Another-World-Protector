@@ -4,6 +4,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
+import de.z0rdak.yawp.chat.links.ChatLinkRenderer;
+import de.z0rdak.yawp.chat.links.RegionChatLinks;
 import de.z0rdak.yawp.core.region.*;
 import de.z0rdak.yawp.data.region.LevelData;
 import de.z0rdak.yawp.data.region.RegionDataManager;
@@ -94,20 +96,20 @@ public class RegionInfoMessage implements MultiLineMessage<IProtectedRegion> {
                     MutableComponent dumpLinkText = Component.translatableWithFallback("cli.msg.global.overview.header.dump.link.text", "Global overview");
                     MutableComponent dumpLinkHover = Component.translatableWithFallback("cli.msg.global.overview.header.dump.link.hover", "Copy Global Region NBT to clipboard");
                     MutableComponent clipBoardDumpLink = buildExecuteCmdComponent(dumpLinkText, dumpLinkHover, clipBoardText, ClickEvent.Action.COPY_TO_CLIPBOARD, GOLD);
-                    return buildHeader(Component.translatableWithFallback("cli.msg.info.header.for", "== %s for %s ==", clipBoardDumpLink, buildRegionInfoLink(region)));
+                    return buildHeader(Component.translatableWithFallback("cli.msg.info.header.for", "== %s for %s ==", clipBoardDumpLink, ChatLinkRenderer.render(RegionChatLinks.info(region))));
                 }
             }
             case DIMENSION: {
                 MutableComponent dumpLinkText = Component.translatableWithFallback("cli.msg.dim.overview.header.dump.link.text", "Dimension overview");
                 MutableComponent dumpLinkHover = Component.translatableWithFallback("cli.msg.dim.overview.header.dump.link.hover", "Copy Dimensional Region NBT to clipboard");
                 MutableComponent clipBoardDumpLink = buildExecuteCmdComponent(dumpLinkText, dumpLinkHover,  clipBoardText, ClickEvent.Action.COPY_TO_CLIPBOARD, GOLD);
-                return buildHeader(Component.translatableWithFallback("cli.msg.info.header.for", "== %s for %s ==", clipBoardDumpLink, buildRegionInfoLink(region)));
+                return buildHeader(Component.translatableWithFallback("cli.msg.info.header.for", "== %s for %s ==", clipBoardDumpLink, ChatLinkRenderer.render(RegionChatLinks.info(region))));
             }
             case LOCAL: {
                 MutableComponent dumpLinkText = Component.translatableWithFallback("cli.msg.local.overview.header.dump.link.text", "Region overview");
                 MutableComponent dumpLinkHover = Component.translatableWithFallback("cli.msg.local.overview.header.dump.link.hover", "Copy Local Region NBT to clipboard");
                 MutableComponent clipBoardDumpLink = buildExecuteCmdComponent(dumpLinkText, dumpLinkHover, clipBoardText, ClickEvent.Action.COPY_TO_CLIPBOARD, GOLD);
-                return buildHeader(Component.translatableWithFallback("cli.msg.info.header.for", "== %s for %s ==", clipBoardDumpLink, buildRegionInfoLink(region)));
+                return buildHeader(Component.translatableWithFallback("cli.msg.info.header.for", "== %s for %s ==", clipBoardDumpLink, ChatLinkRenderer.render(RegionChatLinks.info(region))));
             }
             default:
                 throw new IllegalStateException("Unexpected value: " + region.getRegionType());
@@ -136,7 +138,7 @@ public class RegionInfoMessage implements MultiLineMessage<IProtectedRegion> {
             }
             case DIMENSION: {
                 // Parent: [global], [n children], [n regions] [+]
-                MutableComponent globalRegionLink = buildRegionInfoLink(region.getParent(), Component.translatableWithFallback("cli.msg.info.region.global.link.hover", "Show global region info"));
+                Component globalRegionLink = ChatLinkRenderer.render(RegionChatLinks.info(region.getParent(), Component.translatableWithFallback("cli.msg.info.region.global.link.hover", "Show global region info")));
                 // Note: optional.get is fine here since we already got a valid region
                 LevelData levelData = RegionDataManager.getLevelRegionData(region.getDim()).get();
                 MutableComponent hierarchyLinks = Components.substitutable("%s, %s, %s", globalRegionLink, buildDimRegionsLink(levelData), listChildrenLink);
@@ -148,10 +150,10 @@ public class RegionInfoMessage implements MultiLineMessage<IProtectedRegion> {
                 MutableComponent hierarchyLinks = Component.literal("");
                 if (region.getParent().getRegionType() == RegionType.DIMENSION) {
                     // don't show removal link, since it's not possible to remove the parent
-                    hierarchyLinks = Components.substitutable("%s, %s", buildRegionInfoLink(region.getParent()), listChildrenLink);
+                    hierarchyLinks = Components.substitutable("%s, %s", ChatLinkRenderer.render(RegionChatLinks.info(region.getParent())), listChildrenLink);
                 }
                 if (region.getParent().getRegionType() == RegionType.LOCAL) {
-                    hierarchyLinks = Components.substitutable("%s %s, %s", buildRegionInfoLink(region.getParent()), parentRemoveThisChildLink, listChildrenLink);
+                    hierarchyLinks = Components.substitutable("%s %s, %s", ChatLinkRenderer.render(RegionChatLinks.info(region.getParent())), parentRemoveThisChildLink, listChildrenLink);
                 }
                 return buildInfoComponent("cli.msg.info.region.parent", "Parent", hierarchyLinks);
             }

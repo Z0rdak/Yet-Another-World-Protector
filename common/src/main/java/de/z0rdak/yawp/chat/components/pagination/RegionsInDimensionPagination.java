@@ -1,6 +1,8 @@
 package de.z0rdak.yawp.chat.components.pagination;
 
 import de.z0rdak.yawp.api.commands.Commands;
+import de.z0rdak.yawp.chat.links.ChatLinkRenderer;
+import de.z0rdak.yawp.chat.links.RegionChatLinks;
 import de.z0rdak.yawp.core.region.IProtectedRegion;
 import de.z0rdak.yawp.data.region.LevelData;
 import de.z0rdak.yawp.chat.components.ChatLinkBuilder;
@@ -30,12 +32,12 @@ public class RegionsInDimensionPagination extends BasePaginationMessage<IProtect
 
     @Override
     public Component noContentMsg() {
-        return Component.translatableWithFallback("cli.msg.dim.info.regions.empty", "No regions defined in %s", ChatLinkBuilder.buildRegionInfoLink(this.levelData.getDim()));
+        return Component.translatableWithFallback("cli.msg.dim.info.regions.empty", "No regions defined in %s", ChatLinkRenderer.render(RegionChatLinks.info(this.levelData.getDim())));
     }
 
     @Override
     public Component header() {
-        return buildHeader(Component.translatableWithFallback("cli.msg.info.header.in", "== %s in %s ==", ChatLinkBuilder.buildDimRegionsLink(this.levelData), ChatLinkBuilder.buildRegionInfoLink(this.levelData.getDim())));
+        return buildHeader(Component.translatableWithFallback("cli.msg.info.header.in", "== %s in %s ==", ChatLinkBuilder.buildDimRegionsLink(this.levelData), ChatLinkRenderer.render(RegionChatLinks.info(this.levelData.getDim()))));
     }
 
     @Override

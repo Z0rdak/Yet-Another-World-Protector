@@ -1,5 +1,7 @@
 package de.z0rdak.yawp.chat.components.multiline;
 
+import de.z0rdak.yawp.chat.links.ChatLinkRenderer;
+import de.z0rdak.yawp.chat.links.RegionChatLinks;
 import de.z0rdak.yawp.core.area.IMarkableArea;
 import de.z0rdak.yawp.core.region.IMarkableRegion;
 import net.minecraft.network.chat.Component;
@@ -39,7 +41,7 @@ public class AreaInfoMessage implements MultiLineMessage<IMarkableArea> {
         // Display: [Settings]
         // Actions: [set area] [show area] [<=expand=>] [<=max=>]
         regionInfoLines.clear();
-        MutableComponent header = buildHeader(Component.translatableWithFallback("cli.msg.info.header.of", "== %s of %s ==", buildRegionAreaLink(region), buildRegionInfoLink(region)));
+        MutableComponent header = buildHeader(Component.translatableWithFallback("cli.msg.info.header.of", "== %s of %s ==", buildRegionAreaLink(region), ChatLinkRenderer.render(RegionChatLinks.info(region))));
         MutableComponent area = buildInfoComponent("cli.msg.info.region.area.area", "Area", buildRegionAreaDetailComponent(region));
         MutableComponent blocks = buildInfoComponent("cli.msg.info.region.area.marked", "Marked Blocks", buildAreaMarkedBlocksTpLinks(region));
         MutableComponent display = buildInfoComponent("cli.msg.info.region.display", "Display", buildDisplaySettingsLink(region));

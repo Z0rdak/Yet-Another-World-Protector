@@ -1,6 +1,8 @@
 package de.z0rdak.yawp.chat.components.pagination;
 
 import de.z0rdak.yawp.api.commands.CommandConstants;
+import de.z0rdak.yawp.chat.links.ChatLinkRenderer;
+import de.z0rdak.yawp.chat.links.RegionChatLinks;
 import de.z0rdak.yawp.core.flag.FlagCorrelation;
 import de.z0rdak.yawp.core.flag.FlagState;
 import de.z0rdak.yawp.core.flag.IFlag;
@@ -36,7 +38,7 @@ public class ResponsibleFlagPagination extends BasePaginationMessage<FlagCorrela
     }
 
     public static MutableComponent buildRegionFlagInfoHeader(IProtectedRegion region, MutableComponent flagListLink) {
-        return buildHeader(Component.translatableWithFallback("cli.msg.info.header.in", "== %s in %s ==", flagListLink, ChatLinkBuilder.buildRegionInfoLink(region)));
+        return buildHeader(Component.translatableWithFallback("cli.msg.info.header.in", "== %s in %s ==", flagListLink, ChatLinkRenderer.render(RegionChatLinks.info(region))));
     }
 
     public static List<Component> buildRegionFlagEntries(IProtectedRegion region) {
@@ -170,7 +172,7 @@ public class ResponsibleFlagPagination extends BasePaginationMessage<FlagCorrela
 
     @Override
     public Component noContentMsg() {
-        return Component.translatableWithFallback("cli.msg.info.region.flag.empty", "No flags defined in %s", ChatLinkBuilder.buildRegionInfoLink(region));
+        return Component.translatableWithFallback("cli.msg.info.region.flag.empty", "No flags defined in %s", ChatLinkRenderer.render(RegionChatLinks.info(region)));
     }
 
     @Override

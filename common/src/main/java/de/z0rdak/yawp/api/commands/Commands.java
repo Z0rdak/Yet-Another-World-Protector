@@ -24,6 +24,14 @@ public final class Commands {
         return baseCmd + " " + cmdStr;
     }
 
+    public static String buildSubCmdStr(String... cmdTokens) {
+        return String.join(" ", cmdTokens);
+    }
+
+    public static String appendSubCommand(String cmd, String... subCommands) {
+        return String.join(" ", cmd, String.join(" ", subCommands));
+    }
+
     public static String buildRegionBaseCmd(IProtectedRegion region) {
         return buildCommandStr(REGION.toString(), region.getId().toString());
     }
@@ -80,11 +88,6 @@ public final class Commands {
         String subCmd = buildSubCmdStr(MUTE.toString());
         return buildFlagMsgCmd(region, flag, subCmd);
     }
-
-    public static String buildRegionInfoCmd(IProtectedRegion region) {
-        return buildRegionCmd(region, INFO.toString());
-    }
-
 
     public static String buildDisplayCommand(IMarkableRegion region) {
         return buildRegionCmd(region, DISPLAY.toString());
@@ -217,13 +220,7 @@ public final class Commands {
         return appendSubCommand(subCmd, listSubCmd);
     }
 
-    public static String buildSubCmdStr(String... cmdTokens) {
-        return String.join(" ", cmdTokens);
-    }
 
-    public static String appendSubCommand(String cmd, String... subCommands) {
-        return String.join(" ", cmd, String.join(" ", subCommands));
-    }
 
     /**
      * Command for listing responsible flags
